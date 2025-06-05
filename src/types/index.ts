@@ -1,0 +1,399 @@
+import { z } from 'zod';
+
+// OAuth Token Response
+export const OAuthTokenSchema = z.object({
+  access_token: z.string(),
+  token_type: z.string(),
+  expire_in: z.number(),
+  scope: z.string().optional(),
+});
+
+export type OAuthToken = z.infer<typeof OAuthTokenSchema>;
+
+// USM Anywhere API Response Types
+export const AlarmSchema = z.object({
+  uuid: z.string(),
+  needs_enrichment: z.boolean(),
+  packet_data: z.array(z.string()),
+  priority: z.number(),
+  priority_label: z.string().optional(),
+  suppressed: z.boolean(),
+  status: z.string(),
+  rule_intent: z.string().optional(),
+  rule_method: z.string().optional(),
+  rule_strategy: z.string().optional(),
+  rule_name: z.string().optional(),
+  rule_id: z.string().optional(),
+  alarm_events_count: z.number().optional(),
+  source_name: z.string().optional(),
+  destination_name: z.string().optional(),
+  source_username: z.string().optional(),
+  destination_username: z.string().optional(),
+  source_canonical: z.string().optional(),
+  destination_canonical: z.string().optional(),
+  timestamp_occured: z.number(),
+  timestamp_received: z.number(),
+  timestamp_arrived: z.number().optional(),
+  timestamp_to_storage: z.number().optional(),
+  event_type: z.string().optional(),
+  sensor_uuid: z.string().optional(),
+  alarm_sensor_sources: z.array(z.string()).optional(),
+  alarm_sources: z.array(z.string()).optional(),
+  alarm_destinations: z.array(z.string()).optional(),
+  alarm_response_codes: z.array(z.any()).optional(),
+  highlight_fields: z.array(z.string()).optional(),
+  mute: z.string().optional(),
+  packet_type: z.string().optional(),
+  transient: z.boolean().optional(),
+  needs_internal_enrichment: z.boolean().optional(),
+  x_att_tenant_subdomain: z.string().optional(),
+  x_att_tenantid: z.string().optional(),
+  events: z.array(z.object({
+    _links: z.object({
+      self: z.object({
+        href: z.string(),
+        templated: z.boolean().optional(),
+      }),
+    }),
+    timeStamp: z.number(),
+    message: z.record(z.any()),
+  })).optional(),
+  _links: z.object({
+    self: z.object({
+      href: z.string(),
+      templated: z.boolean().optional(),
+    }),
+  }),
+});
+
+export const EventSchema = z.object({
+  uuid: z.string(),
+  account_name: z.string().optional(),
+  plugin_device_type: z.string().optional(),
+  destination_canonical: z.string().optional(),
+  destination_name: z.string().optional(),
+  has_alarm: z.boolean().optional(),
+  packet_type: z.string().optional(),
+  source_canonical: z.string().optional(),
+  event_name: z.string(),
+  timestamp_occured: z.union([z.string(), z.number()]),
+  timestamp_received: z.union([z.string(), z.number()]),
+  timestamp_arrived: z.union([z.string(), z.number()]).optional(),
+  timestamp_to_storage: z.union([z.string(), z.number()]).optional(),
+  event_type: z.string().optional(),
+  app_name: z.string().optional(),
+  plugin: z.string().optional(),
+  plugin_version: z.string().optional(),
+  plugin_device: z.string().optional(),
+  plugin_rule: z.string().optional(),
+  suppressed: z.union([z.string(), z.boolean()]),
+  needs_enrichment: z.boolean().optional(),
+  needs_internal_enrichment: z.boolean().optional(),
+  source_name: z.string().optional(),
+  source_username: z.string().optional(),
+  destination_username: z.string().optional(),
+  source_userid: z.string().optional(),
+  source_process: z.string().optional(),
+  source_process_commandline: z.string().optional(),
+  event_description: z.string().optional(),
+  access_control_outcome: z.string().optional(),
+  device_sender_address: z.string().optional(),
+  rep_device_address: z.string().optional(),
+  rep_device_fqdn: z.string().optional(),
+  rep_dev_canonical: z.string().optional(),
+  received_from: z.string().optional(),
+  syslog_source: z.string().optional(),
+  sensor_uuid: z.string().optional(),
+  log: z.string().optional(),
+  tag: z.string().optional(),
+  time_offset: z.string().optional(),
+  highlight_fields: z.array(z.string()).optional(),
+  used_hint: z.boolean().optional(),
+  was_guessed: z.boolean().optional(),
+  was_fuzzied: z.boolean().optional(),
+  transient: z.boolean().optional(),
+  x_att_tenant_subdomain: z.string().optional(),
+  x_att_tenantid: z.string().optional(),
+  _links: z.object({
+    self: z.object({
+      href: z.string(),
+      templated: z.boolean().optional(),
+    }),
+  }).optional(),
+});
+
+export const PagedResponseSchema = z.object({
+  _links: z.object({
+    first: z.object({
+      href: z.string(),
+      templated: z.boolean().optional(),
+    }).optional(),
+    self: z.object({
+      href: z.string(),
+      templated: z.boolean().optional(),
+    }),
+    next: z.object({
+      href: z.string(),
+      templated: z.boolean().optional(),
+    }).optional(),
+    last: z.object({
+      href: z.string(),
+      templated: z.boolean().optional(),
+    }).optional(),
+  }),
+  page: z.object({
+    size: z.number(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    number: z.number(),
+  }),
+});
+
+export const AlarmsResponseSchema = z.object({
+  _embedded: z.object({
+    alarms: z.array(AlarmSchema),
+  }),
+  _links: z.object({
+    first: z.object({ href: z.string() }).optional(),
+    self: z.object({ href: z.string() }),
+    next: z.object({ href: z.string() }).optional(),
+    last: z.object({ href: z.string() }).optional(),
+  }),
+  page: z.object({
+    size: z.number(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    number: z.number(),
+  }),
+});
+
+export const EventsResponseSchema = z.object({
+  _embedded: z.object({
+    events: z.array(EventSchema),
+  }).optional(),
+  _links: z.object({
+    first: z.object({ href: z.string() }).optional(),
+    self: z.object({ href: z.string() }),
+    next: z.object({ href: z.string() }).optional(),
+    last: z.object({ href: z.string() }).optional(),
+  }),
+  page: z.object({
+    size: z.number(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    number: z.number(),
+  }),
+});
+
+// Legacy OTX API Types (keeping for backward compatibility)
+export const PulseSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  author_name: z.string(),
+  created: z.string(),
+  modified: z.string(),
+  tags: z.array(z.string()),
+  references: z.array(z.string()),
+  public: z.boolean(),
+  adversary: z.string().optional(),
+  targeted_countries: z.array(z.string()),
+  malware_families: z.array(z.string()),
+  attack_ids: z.array(z.string()),
+  industries: z.array(z.string()),
+  indicators: z.array(z.object({
+    id: z.number(),
+    indicator: z.string(),
+    type: z.string(),
+    created: z.string(),
+    content: z.string().optional(),
+    title: z.string().optional(),
+    description: z.string().optional(),
+  })),
+});
+
+export const IndicatorSchema = z.object({
+  indicator: z.string(),
+  type: z.string(),
+  type_title: z.string(),
+  base_indicator: z.object({
+    id: z.number(),
+    indicator: z.string(),
+    type: z.string(),
+    created: z.string(),
+    content: z.string().optional(),
+    access_type: z.string(),
+    access_reason: z.string(),
+  }),
+  pulse_info: z.object({
+    count: z.number(),
+    pulses: z.array(z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string(),
+      created: z.string(),
+      modified: z.string(),
+      tags: z.array(z.string()),
+    })),
+  }),
+  false_positive: z.array(z.any()),
+  validation: z.array(z.any()),
+  sections: z.array(z.string()),
+});
+
+export const DomainInfoSchema = z.object({
+  indicator: z.string(),
+  type: z.string(),
+  type_title: z.string(),
+  validation: z.array(z.any()),
+  base_indicator: z.object({
+    id: z.number(),
+    indicator: z.string(),
+    type: z.string(),
+    created: z.string(),
+    content: z.string().optional(),
+    access_type: z.string(),
+    access_reason: z.string(),
+  }),
+  pulse_info: z.object({
+    count: z.number(),
+    pulses: z.array(z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string(),
+      created: z.string(),
+      modified: z.string(),
+      tags: z.array(z.string()),
+    })),
+  }),
+  false_positive: z.array(z.any()),
+  whois: z.object({
+    domain: z.string(),
+    registrar: z.string().optional(),
+    creation_date: z.string().optional(),
+    expiration_date: z.string().optional(),
+    updated_date: z.string().optional(),
+    name_servers: z.array(z.string()).optional(),
+  }).optional(),
+  alexa: z.string().optional(),
+  sections: z.array(z.string()),
+});
+
+export const IPInfoSchema = z.object({
+  indicator: z.string(),
+  type: z.string(),
+  type_title: z.string(),
+  validation: z.array(z.any()),
+  base_indicator: z.object({
+    id: z.number(),
+    indicator: z.string(),
+    type: z.string(),
+    created: z.string(),
+    content: z.string().optional(),
+    access_type: z.string(),
+    access_reason: z.string(),
+  }),
+  pulse_info: z.object({
+    count: z.number(),
+    pulses: z.array(z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string(),
+      created: z.string(),
+      modified: z.string(),
+      tags: z.array(z.string()),
+    })),
+  }),
+  false_positive: z.array(z.any()),
+  reputation: z.object({
+    threat_score: z.number(),
+    threat_score_verbose: z.string(),
+    first_seen: z.string().optional(),
+    last_seen: z.string().optional(),
+    counts: z.object({
+      total: z.number(),
+      malware: z.number(),
+      scanning: z.number(),
+      spamming: z.number(),
+      phishing: z.number(),
+      suspicious: z.number(),
+    }).optional(),
+  }).optional(),
+  country_code: z.string().optional(),
+  country_name: z.string().optional(),
+  city: z.string().optional(),
+  region: z.string().optional(),
+  continent_code: z.string().optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+  asn: z.string().optional(),
+  sections: z.array(z.string()),
+});
+
+export type Alarm = z.infer<typeof AlarmSchema>;
+export type Event = z.infer<typeof EventSchema>;
+export type AlarmsResponse = z.infer<typeof AlarmsResponseSchema>;
+export type EventsResponse = z.infer<typeof EventsResponseSchema>;
+export type Pulse = z.infer<typeof PulseSchema>;
+export type Indicator = z.infer<typeof IndicatorSchema>;
+export type DomainInfo = z.infer<typeof DomainInfoSchema>;
+export type IPInfo = z.infer<typeof IPInfoSchema>;
+
+// MCP Tool Arguments for USM Anywhere API
+export const GetAlarmsArgsSchema = z.object({
+  account_name: z.string().describe("The account name"),
+  page: z.number().min(0).default(0).describe("Page number (zero based)"),
+  size: z.number().min(1).max(100).default(20).describe("Number of results per page"),
+  sort: z.string().optional().describe("Sort parameter and direction (e.g., 'timestamp_occured,desc')"),
+  suppressed: z.boolean().optional().describe("Filter by suppressed flag"),
+  priority: z.string().optional().describe("Filter by alarm priority"),
+  status: z.string().optional().describe("Filter by alarm status"),
+  timestamp_occured_gte: z.number().optional().describe("Filter alarms after this timestamp"),
+  timestamp_occured_lte: z.number().optional().describe("Filter alarms before this timestamp"),
+});
+
+export const GetEventsArgsSchema = z.object({
+  account_name: z.string().describe("The account name"),
+  page: z.number().min(0).default(0).describe("Page number (zero based)"),
+  size: z.number().min(1).max(100).default(20).describe("Number of results per page"),
+  sort: z.string().optional().describe("Sort parameter and direction (e.g., 'timestamp_occured,desc')"),
+  suppressed: z.boolean().optional().describe("Filter by suppressed flag"),
+  plugin: z.string().optional().describe("Filter by plugin name"),
+  event_name: z.string().optional().describe("Filter by event name"),
+  source_name: z.string().optional().describe("Filter by source name"),
+  sensor_uuid: z.string().optional().describe("Filter by sensor UUID"),
+  source_username: z.string().optional().describe("Filter by source username"),
+  timestamp_occured_gte: z.number().optional().describe("Filter events after this timestamp"),
+  timestamp_occured_lte: z.number().optional().describe("Filter events before this timestamp"),
+});
+
+export const GetAlarmDetailsArgsSchema = z.object({
+  alarm_id: z.string().describe("The UUID of the alarm to retrieve"),
+});
+
+export const GetEventDetailsArgsSchema = z.object({
+  event_id: z.string().describe("The UUID of the event to retrieve"),
+});
+
+// Legacy OTX API arguments (keeping for backward compatibility)
+export const SearchPulsesArgsSchema = z.object({
+  query: z.string().describe("Search query for threat intelligence pulses"),
+  limit: z.number().min(1).max(100).default(10).describe("Maximum number of results to return"),
+});
+
+export const GetIndicatorArgsSchema = z.object({
+  indicator: z.string().describe("The indicator to lookup (IP, domain, hash, etc.)"),
+  section: z.string().optional().describe("Specific section to retrieve (general, reputation, geo, malware, etc.)"),
+});
+
+export const GetPulseArgsSchema = z.object({
+  pulse_id: z.string().describe("The ID of the pulse to retrieve"),
+});
+
+export type GetAlarmsArgs = z.infer<typeof GetAlarmsArgsSchema>;
+export type GetEventsArgs = z.infer<typeof GetEventsArgsSchema>;
+export type GetAlarmDetailsArgs = z.infer<typeof GetAlarmDetailsArgsSchema>;
+export type GetEventDetailsArgs = z.infer<typeof GetEventDetailsArgsSchema>;
+export type SearchPulsesArgs = z.infer<typeof SearchPulsesArgsSchema>;
+export type GetIndicatorArgs = z.infer<typeof GetIndicatorArgsSchema>;
+export type GetPulseArgs = z.infer<typeof GetPulseArgsSchema>; 

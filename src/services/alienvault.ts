@@ -1,0 +1,420 @@
+import axios, { AxiosInstance } from 'axios';
+import { 
+  OAuthToken,
+  OAuthTokenSchema,
+  Alarm,
+  Event,
+  AlarmsResponse,
+  EventsResponse,
+  AlarmsResponseSchema,
+  EventsResponseSchema,
+  AlarmSchema,
+  EventSchema,
+  // Legacy OTX types
+  Pulse, 
+  Indicator, 
+  DomainInfo, 
+  IPInfo,
+  PulseSchema,
+  IndicatorSchema,
+  DomainInfoSchema,
+  IPInfoSchema
+} from '../types/index.js';
+
+export class AlienVaultService {
+  private client: AxiosInstance;
+  private clientId: string;
+  private clientSecret: string;
+  private subdomain: string;
+  private baseURL: string;
+  private otxBaseURL = 'https://otx.alienvault.com/api/v1';
+  private accessToken: string | null = null;
+  private tokenExpiry: number = 0;
+
+  constructor(clientId: string, clientSecret: string, subdomain: string) {
+    this.clientId = clientId;
+    this.clientSecret = clientSecret;
+    this.subdomain = subdomain;
+    this.baseURL = `https://${subdomain}.alienvault.cloud/api/2.0`;
+    
+    this.client = axios.create({
+      timeout: 30000,
+    });
+  }
+
+  /**
+   * Authenticate using OAuth 2.0 client credentials flow
+   */
+  private async authenticate(): Promise<void> {
+    try {
+      // Use Basic authentication as required by USM Anywhere API
+      const credentials = Buffer.from(`${this.clientId}:${this.clientSecret}`).toString('base64');
+      
+      const response = await this.client.post(`${this.baseURL}/oauth/token`, 'grant_type=client_credentials', {
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      });
+
+      const tokenData = OAuthTokenSchema.parse(response.data);
+      this.accessToken = tokenData.access_token;
+      this.tokenExpiry = Date.now() + (tokenData.expire_in * 1000) - 60000; // Refresh 1 minute before expiry
+      
+      console.error('✓ Successfully authenticated with USM Anywhere API');
+    } catch (error) {
+      console.error('OAuth authentication failed:', error);
+      throw new Error(`Failed to authenticate: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Ensure we have a valid access token
+   */
+  private async ensureAuthenticated(): Promise<void> {
+    if (!this.accessToken || Date.now() >= this.tokenExpiry) {
+      await this.authenticate();
+    }
+  }
+
+  /**
+   * Make an authenticated request to the USM Anywhere API
+   */
+  private async makeAuthenticatedRequest(endpoint: string, params?: any): Promise<any> {
+    await this.ensureAuthenticated();
+    
+    const response = await this.client.get(`${this.baseURL}${endpoint}`, {
+      headers: {
+        'Authorization': `Bearer ${this.accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      params,
+    });
+
+    return response.data;
+  }
+
+  /**
+   * Get alarms from USM Anywhere
+   */
+  async getAlarms(
+    accountName: string,
+    page: number = 0,
+    size: number = 20,
+    sort?: string,
+    suppressed?: boolean,
+    priority?: string,
+    status?: string,
+    timestampOccuredGte?: number,
+    timestampOccuredLte?: number
+  ): Promise<AlarmsResponse> {
+    try {
+      const params: any = {
+        account_name: accountName,
+        page,
+        size,
+      };
+
+      if (sort) params.sort = sort;
+      if (suppressed !== undefined) params.suppressed = suppressed;
+      if (priority) params.priority = priority;
+      if (status) params.status = status;
+      if (timestampOccuredGte) params.timestamp_occured_gte = timestampOccuredGte;
+      if (timestampOccuredLte) params.timestamp_occured_lte = timestampOccuredLte;
+
+      const data = await this.makeAuthenticatedRequest('/alarms', params);
+      return AlarmsResponseSchema.parse(data);
+    } catch (error) {
+      console.error('Error getting alarms:', error);
+      throw new Error(`Failed to get alarms: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get events from USM Anywhere
+   */
+  async getEvents(
+    accountName: string,
+    page: number = 0,
+    size: number = 20,
+    sort?: string,
+    suppressed?: boolean,
+    plugin?: string,
+    eventName?: string,
+    sourceName?: string,
+    sensorUuid?: string,
+    sourceUsername?: string,
+    timestampOccuredGte?: number,
+    timestampOccuredLte?: number
+  ): Promise<EventsResponse> {
+    try {
+      const params: any = {
+        account_name: accountName,
+        page,
+        size,
+      };
+
+      if (sort) params.sort = sort;
+      if (suppressed !== undefined) params.suppressed = suppressed;
+      if (plugin) params.plugin = plugin;
+      if (eventName) params.event_name = eventName;
+      if (sourceName) params.source_name = sourceName;
+      if (sensorUuid) params.sensor_uuid = sensorUuid;
+      if (sourceUsername) params.source_username = sourceUsername;
+      if (timestampOccuredGte) params.timestamp_occured_gte = timestampOccuredGte;
+      if (timestampOccuredLte) params.timestamp_occured_lte = timestampOccuredLte;
+
+      const data = await this.makeAuthenticatedRequest('/events', params);
+      return EventsResponseSchema.parse(data);
+    } catch (error) {
+      console.error('Error getting events:', error);
+      throw new Error(`Failed to get events: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get alarm details by ID
+   */
+  async getAlarmDetails(alarmId: string): Promise<Alarm | null> {
+    try {
+      const data = await this.makeAuthenticatedRequest(`/alarms/${alarmId}`);
+      return AlarmSchema.parse(data);
+    } catch (error) {
+      console.error('Error getting alarm details:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
+      throw new Error(`Failed to get alarm details: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get event details by ID
+   */
+  async getEventDetails(eventId: string): Promise<Event | null> {
+    try {
+      const data = await this.makeAuthenticatedRequest(`/events/${eventId}`);
+      return EventSchema.parse(data);
+    } catch (error) {
+      console.error('Error getting event details:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
+      throw new Error(`Failed to get event details: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  // Legacy OTX API methods (keeping for backward compatibility)
+  // These methods use API key authentication with the OTX API
+
+  /**
+   * Initialize OTX client with API key (for legacy support)
+   */
+  initializeOTX(apiKey: string): void {
+    this.client.defaults.headers['X-OTX-API-KEY'] = apiKey;
+  }
+
+  /**
+   * Search for threat intelligence pulses (OTX API)
+   */
+  async searchPulses(query: string, limit: number = 10): Promise<Pulse[]> {
+    try {
+      const response = await this.client.get(`${this.otxBaseURL}/pulses/subscribed`, {
+        params: {
+          q: query,
+          limit,
+        },
+      });
+
+      if (!response.data || !response.data.results) {
+        return [];
+      }
+
+      const pulses = response.data.results.map((pulse: any) => {
+        try {
+          return PulseSchema.parse(pulse);
+        } catch (error) {
+          console.warn('Failed to parse pulse:', error);
+          return null;
+        }
+      }).filter(Boolean);
+
+      return pulses;
+    } catch (error) {
+      console.error('Error searching pulses:', error);
+      throw new Error(`Failed to search pulses: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get detailed information about a specific pulse (OTX API)
+   */
+  async getPulse(pulseId: string): Promise<Pulse | null> {
+    try {
+      const response = await this.client.get(`${this.otxBaseURL}/pulses/${pulseId}`);
+      
+      if (!response.data) {
+        return null;
+      }
+
+      return PulseSchema.parse(response.data);
+    } catch (error) {
+      console.error('Error getting pulse:', error);
+      throw new Error(`Failed to get pulse: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get general information about an indicator (OTX API)
+   */
+  async getIndicator(indicator: string, section?: string): Promise<Indicator | DomainInfo | IPInfo | null> {
+    try {
+      const encodedIndicator = encodeURIComponent(indicator);
+      const endpoint = section 
+        ? `${this.otxBaseURL}/indicators/${this.getIndicatorType(indicator)}/${encodedIndicator}/${section}`
+        : `${this.otxBaseURL}/indicators/${this.getIndicatorType(indicator)}/${encodedIndicator}/general`;
+
+      const response = await this.client.get(endpoint);
+      
+      if (!response.data) {
+        return null;
+      }
+
+      const indicatorType = this.getIndicatorType(indicator);
+      
+      if (indicatorType === 'domain') {
+        return DomainInfoSchema.parse(response.data);
+      } else if (indicatorType === 'IPv4') {
+        return IPInfoSchema.parse(response.data);
+      } else {
+        return IndicatorSchema.parse(response.data);
+      }
+    } catch (error) {
+      console.error('Error getting indicator:', error);
+      throw new Error(`Failed to get indicator: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get reputation information for an IP address
+   */
+  async getIPReputation(ip: string): Promise<any> {
+    try {
+      const response = await this.client.get(`/indicators/IPv4/${encodeURIComponent(ip)}/reputation`);
+      return response.data;
+    } catch (error) {
+      console.error('Error getting IP reputation:', error);
+      throw new Error(`Failed to get IP reputation: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get geographical information for an IP address
+   */
+  async getIPGeo(ip: string): Promise<any> {
+    try {
+      const response = await this.client.get(`/indicators/IPv4/${encodeURIComponent(ip)}/geo`);
+      return response.data;
+    } catch (error) {
+      console.error('Error getting IP geo:', error);
+      throw new Error(`Failed to get IP geo: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get malware information for an indicator
+   */
+  async getMalwareInfo(indicator: string): Promise<any> {
+    try {
+      const indicatorType = this.getIndicatorType(indicator);
+      const response = await this.client.get(`/indicators/${indicatorType}/${encodeURIComponent(indicator)}/malware`);
+      return response.data;
+    } catch (error) {
+      console.error('Error getting malware info:', error);
+      throw new Error(`Failed to get malware info: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get WHOIS information for a domain
+   */
+  async getDomainWhois(domain: string): Promise<any> {
+    try {
+      const response = await this.client.get(`/indicators/domain/${encodeURIComponent(domain)}/whois`);
+      return response.data;
+    } catch (error) {
+      console.error('Error getting domain WHOIS:', error);
+      throw new Error(`Failed to get domain WHOIS: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get URL analysis information
+   */
+  async getURLAnalysis(url: string): Promise<any> {
+    try {
+      const response = await this.client.get(`/indicators/url/${encodeURIComponent(url)}/url_list`);
+      return response.data;
+    } catch (error) {
+      console.error('Error getting URL analysis:', error);
+      throw new Error(`Failed to get URL analysis: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Determine the indicator type based on the indicator value
+   */
+  private getIndicatorType(indicator: string): string {
+    const ipv4Pattern = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+    const ipv6Pattern = /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$/;
+    const md5Pattern = /^[a-fA-F0-9]{32}$/;
+    const sha1Pattern = /^[a-fA-F0-9]{40}$/;
+    const sha256Pattern = /^[a-fA-F0-9]{64}$/;
+    const domainPattern = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+    const urlPattern = /^https?:\/\//;
+
+    if (ipv4Pattern.test(indicator)) {
+      return 'IPv4';
+    } else if (ipv6Pattern.test(indicator)) {
+      return 'IPv6';
+    } else if (md5Pattern.test(indicator)) {
+      return 'file';
+    } else if (sha1Pattern.test(indicator)) {
+      return 'file';
+    } else if (sha256Pattern.test(indicator)) {
+      return 'file';
+    } else if (urlPattern.test(indicator)) {
+      return 'url';
+    } else if (domainPattern.test(indicator)) {
+      return 'domain';
+    } else {
+      return 'hostname';
+    }
+  }
+
+  /**
+   * Test the API connection
+   */
+  async testConnection(): Promise<boolean> {
+    try {
+      await this.ensureAuthenticated();
+      return true;
+    } catch (error) {
+      console.error('API connection test failed:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Test OTX API connection (legacy)
+   */
+  async testOTXConnection(): Promise<boolean> {
+    try {
+      const response = await this.client.get(`${this.otxBaseURL}/user/me`);
+      return response.status === 200;
+    } catch (error) {
+      console.error('OTX API connection test failed:', error);
+      return false;
+    }
+  }
+} 

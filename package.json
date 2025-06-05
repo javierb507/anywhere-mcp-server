@@ -1,0 +1,40 @@
+{
+  "name": "anywhere-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for USM Anywhere API integration",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js",
+    "clean": "rm -rf dist"
+  },
+  "author": "Javier Ballesteros <javier.ballesteros@gmail.com>",
+  "license": "GPL-3.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.6.0",
+    "axios": "^1.7.9",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  },
+  "keywords": [
+    "mcp",
+    "usm-anywhere",
+    "security",
+    "threat-intelligence",
+    "siem",
+    "att-cybersecurity"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jballesteros/anywhere-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jballesteros/anywhere-mcp-server/issues"
+  },
+  "homepage": "https://github.com/jballesteros/anywhere-mcp-server#readme"
+}

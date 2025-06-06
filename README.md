@@ -1,6 +1,6 @@
 # Anywhere MCP Server
 
-A Model Context Protocol (MCP) server for integrating with AT&T Cybersecurity's USM Anywhere platform. This server provides secure access to security monitoring data including alarms, events, and threat intelligence through the USM Anywhere API v2.0.
+A Model Context Protocol (MCP) server for integrating with Levelblue USM Anywhere platform. This server provides secure access to security monitoring data including alarms, events, and threat intelligence through the USM Anywhere API v2.0.
 
 ## Features
 
@@ -196,7 +196,7 @@ This project is licensed under the GNU General Public License v3.0 - see the LIC
 
 **Javier Ballesteros**
 - Email: javier.ballesteros@gmail.com
-- GitHub: [@jballesteros](https://github.com/jballesteros)
+- GitHub: [@javierb507](https://github.com/javierb507)
 
 ## Support
 

@@ -1,6 +1,6 @@
-# Anywhere MCP Server
+# AlienVault MCP Server
 
-A Model Context Protocol (MCP) server for integrating with Levelblue USM Anywhere platform. This server provides secure access to security monitoring data including alarms, events, and threat intelligence through the USM Anywhere API v2.0.
+A Model Context Protocol (MCP) server for integrating with AlienVault's USM Anywhere platform. This server provides secure access to security monitoring data including alarms, events, and threat intelligence through the USM Anywhere API v2.0.
 
 ## Features
 
@@ -10,6 +10,7 @@ A Model Context Protocol (MCP) server for integrating with Levelblue USM Anywher
 - **Type-Safe**: Built with TypeScript and Zod validation
 - **MCP Protocol**: Standard Model Context Protocol implementation
 - **Claude Integration**: Ready-to-use with Claude AI assistant
+- **Cursor Support**: Integrated development environment configuration
 
 ## Available Tools
 
@@ -55,7 +56,7 @@ A Model Context Protocol (MCP) server for integrating with Levelblue USM Anywher
 
 1. Clone the repository:
 ```bash
-git clone http://localhost:9000/heraclit0/alienvault-mcp-server.git
+git clone <repository_url>
 cd alienvault-mcp-server
 ```
 
@@ -71,9 +72,9 @@ npm run build
 
 ## Configuration
 
-### USM Anywhere API (Primary)
+### Environment Setup
 
-Create a `.env` file with your USM Anywhere credentials:
+Create a `.env` file with your credentials:
 
 ```env
 # USM Anywhere API v2.0 Configuration
@@ -85,19 +86,67 @@ ALIENVAULT_SUBDOMAIN=your_subdomain
 ALIENVAULT_OTX_API_KEY=your_otx_api_key
 ```
 
-### Getting USM Anywhere Credentials
+### Cursor Configuration
 
-1. Log into your USM Anywhere console
-2. Navigate to Settings > API Keys
-3. Create a new API key with appropriate permissions
-4. Note your subdomain from the URL (e.g., `company.alienvault.cloud`)
+1. Open Cursor IDE settings
+2. Add the following configuration to your `.cursor/settings.json`:
 
-## Usage
+```json
+{
+  "mcp": {
+    "servers": {
+      "alienvault": {
+        "command": "node",
+        "args": ["./dist/index.js"],
+        "cwd": "/path/to/alienvault-mcp-server",
+        "env": {
+          "NODE_ENV": "production"
+        }
+      }
+    }
+  },
+  "tools": {
+    "get_alarms": {
+      "description": "Retrieve security alarms with filtering",
+      "server": "alienvault"
+    },
+    "get_events": {
+      "description": "Retrieve security events with filtering",
+      "server": "alienvault"
+    },
+    "get_alarm_details": {
+      "description": "Get detailed alarm information",
+      "server": "alienvault"
+    },
+    "get_event_details": {
+      "description": "Get detailed event information",
+      "server": "alienvault"
+    },
+    "search_pulses": {
+      "description": "Search threat intelligence pulses",
+      "server": "alienvault"
+    },
+    "get_indicator": {
+      "description": "Get indicator information",
+      "server": "alienvault"
+    },
+    "get_pulse": {
+      "description": "Get pulse details",
+      "server": "alienvault"
+    }
+  }
+}
+```
 
-### Starting the Server
-
-```bash
-npm start
+3. Configure Cursor keyboard shortcuts (optional):
+```json
+{
+  "keybindings": {
+    "mcp.get_alarms": "cmd+shift+a",
+    "mcp.get_events": "cmd+shift+e",
+    "mcp.search_pulses": "cmd+shift+p"
+  }
+}
 ```
 
 ### Using with Claude
@@ -124,7 +173,7 @@ initializeMCPServer(mcpTools);
 2. Example Claude prompt:
 
 ```
-You are a security analyst with access to AlienVault's USM Anywhere and OTX platforms through the following MCP tools:
+You are a security analyst with access to AlienVault's security tools through the following MCP tools:
 
 Available Tools:
 - get_alarms: Fetch security alarms
@@ -137,79 +186,6 @@ Available Tools:
 
 Please analyze the security events and provide insights.
 ```
-
-### Using with MCP Clients
-
-Add to your MCP client configuration:
-
-```json
-{
-  "mcpServers": {
-    "anywhere": {
-      "command": "node",
-      "args": ["/path/to/anywhere-mcp-server/dist/index.js"],
-      "env": {
-        "ALIENVAULT_CLIENT_ID": "your_client_id",
-        "ALIENVAULT_CLIENT_SECRET": "your_client_secret", 
-        "ALIENVAULT_SUBDOMAIN": "your_subdomain"
-      }
-    }
-  }
-}
-```
-
-### Example Tool Calls
-
-#### Get Recent Alarms
-```javascript
-{
-  "tool": "get_alarms",
-  "arguments": {
-    "account_name": "Anywhere",
-    "page": 0,
-    "size": 10,
-    "sort": "timestamp_occured,desc"
-  }
-}
-```
-
-#### Get Events by Source
-```javascript
-{
-  "tool": "get_events", 
-  "arguments": {
-    "account_name": "Anywhere",
-    "source_name": "firewall-01",
-    "size": 20
-  }
-}
-```
-
-#### Search Threat Intelligence
-```javascript
-{
-  "tool": "search_pulses",
-  "arguments": {
-    "query": "malware",
-    "limit": 5
-  }
-}
-```
-
-## API Reference
-
-### USM Anywhere API Methods
-
-- `getAlarms(accountName, options)` - Retrieve security alarms
-- `getEvents(accountName, options)` - Retrieve security events
-- `getAlarmDetails(alarmId)` - Get specific alarm details
-- `getEventDetails(eventId)` - Get specific event details
-
-### Legacy OTX API Methods
-
-- `searchPulses(query, limit)` - Search threat intelligence
-- `getIndicator(indicator, section)` - Get indicator information
-- `getPulse(pulseId)` - Get pulse details
 
 ## Development
 
@@ -291,8 +267,8 @@ Common issues and solutions:
 ## Support
 
 For additional support:
-- Check the [USM Anywhere API documentation](https://documentation.alienvault.com/usm-anywhere/api/)
-- Visit the [OTX API documentation](https://otx.alienvault.com/api/)
+- Check the AlienVault API documentation
+- Visit the OTX API documentation
 - Submit issues through the repository's issue tracker
 
 ## Contributing

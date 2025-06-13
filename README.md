@@ -9,28 +9,54 @@ A Model Context Protocol (MCP) server for integrating with Levelblue USM Anywher
 - **Legacy OTX Support**: Backward compatibility with AlienVault OTX API
 - **Type-Safe**: Built with TypeScript and Zod validation
 - **MCP Protocol**: Standard Model Context Protocol implementation
+- **Claude Integration**: Ready-to-use with Claude AI assistant
 
 ## Available Tools
 
 ### USM Anywhere API v2.0 Tools
 
 1. **get_alarms** - Retrieve security alarms with filtering options
-2. **get_events** - Retrieve security events with filtering options  
+   - Parameters:
+     - `page`: Pagination page number
+     - `size`: Items per page
+     - `filters`: Optional alarm filters
+
+2. **get_events** - Retrieve security events with filtering options
+   - Parameters:
+     - `page`: Pagination page number
+     - `size`: Items per page
+     - `filters`: Optional event filters
+
 3. **get_alarm_details** - Get detailed information about a specific alarm
+   - Parameters:
+     - `alarm_id`: Unique identifier of the alarm
+
 4. **get_event_details** - Get detailed information about a specific event
+   - Parameters:
+     - `event_id`: Unique identifier of the event
 
 ### Legacy OTX API Tools
 
 5. **search_pulses** - Search threat intelligence pulses
+   - Parameters:
+     - `query`: Search query string
+     - `limit`: Maximum number of results
+
 6. **get_indicator** - Get indicator information (IP, domain, hash)
+   - Parameters:
+     - `indicator_type`: Type of indicator
+     - `indicator`: Indicator value
+
 7. **get_pulse** - Get detailed pulse information
+   - Parameters:
+     - `pulse_id`: Unique identifier of the pulse
 
 ## Installation
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/jballesteros/anywhere-mcp-server.git
-cd anywhere-mcp-server
+git clone http://localhost:9000/heraclit0/alienvault-mcp-server.git
+cd alienvault-mcp-server
 ```
 
 2. Install dependencies:
@@ -51,12 +77,12 @@ Create a `.env` file with your USM Anywhere credentials:
 
 ```env
 # USM Anywhere API v2.0 Configuration
-ANYWHERE_CLIENT_ID=your_client_id
-ANYWHERE_CLIENT_SECRET=your_client_secret
-ANYWHERE_SUBDOMAIN=your_subdomain
+ALIENVAULT_CLIENT_ID=your_client_id
+ALIENVAULT_CLIENT_SECRET=your_client_secret
+ALIENVAULT_SUBDOMAIN=your_subdomain
 
 # Legacy OTX API (Optional)
-OTX_API_KEY=your_otx_api_key
+ALIENVAULT_OTX_API_KEY=your_otx_api_key
 ```
 
 ### Getting USM Anywhere Credentials
@@ -74,6 +100,44 @@ OTX_API_KEY=your_otx_api_key
 npm start
 ```
 
+### Using with Claude
+
+1. Import the MCP tools in your Claude configuration:
+
+```typescript
+import { MCPTools } from './src/types';
+import { initializeMCPServer } from './src/index';
+
+const mcpTools: MCPTools = {
+  get_alarms: true,
+  get_events: true,
+  get_alarm_details: true,
+  get_event_details: true,
+  search_pulses: true,
+  get_indicator: true,
+  get_pulse: true
+};
+
+initializeMCPServer(mcpTools);
+```
+
+2. Example Claude prompt:
+
+```
+You are a security analyst with access to AlienVault's USM Anywhere and OTX platforms through the following MCP tools:
+
+Available Tools:
+- get_alarms: Fetch security alarms
+- get_events: Fetch security events
+- get_alarm_details: Get specific alarm info
+- get_event_details: Get specific event info
+- search_pulses: Search threat intelligence
+- get_indicator: Get indicator details
+- get_pulse: Get pulse details
+
+Please analyze the security events and provide insights.
+```
+
 ### Using with MCP Clients
 
 Add to your MCP client configuration:
@@ -85,9 +149,9 @@ Add to your MCP client configuration:
       "command": "node",
       "args": ["/path/to/anywhere-mcp-server/dist/index.js"],
       "env": {
-        "ANYWHERE_CLIENT_ID": "your_client_id",
-        "ANYWHERE_CLIENT_SECRET": "your_client_secret", 
-        "ANYWHERE_SUBDOMAIN": "your_subdomain"
+        "ALIENVAULT_CLIENT_ID": "your_client_id",
+        "ALIENVAULT_CLIENT_SECRET": "your_client_secret", 
+        "ALIENVAULT_SUBDOMAIN": "your_subdomain"
       }
     }
   }
@@ -168,17 +232,68 @@ npm run clean
 
 The server includes comprehensive error handling:
 
-- OAuth token refresh automation
-- API rate limiting respect
-- Detailed error messages
-- Graceful fallbacks
+1. Authentication Errors
+   - Invalid credentials
+   - Expired tokens
+   - Missing permissions
 
-## Security
+2. API Errors
+   - Rate limiting
+   - Service unavailability
+   - Invalid parameters
 
-- OAuth 2.0 client credentials flow
-- Secure token management
-- Environment variable configuration
-- No hardcoded credentials
+3. Connection Errors
+   - Network issues
+   - Timeout errors
+   - SSL/TLS errors
+
+## Best Practices
+
+1. **Authentication**
+   - Rotate credentials regularly
+   - Use environment variables for sensitive data
+   - Implement token refresh mechanism
+
+2. **Rate Limiting**
+   - Implement request throttling
+   - Cache frequently accessed data
+   - Use pagination for large datasets
+
+3. **Error Handling**
+   - Implement proper error logging
+   - Provide meaningful error messages
+   - Handle rate limiting gracefully
+
+4. **Security**
+   - Keep dependencies updated
+   - Use HTTPS for all connections
+   - Validate input parameters
+
+## Troubleshooting
+
+Common issues and solutions:
+
+1. Authentication Failed
+   - Verify credentials in .env file
+   - Check token expiration
+   - Ensure proper permissions
+
+2. Rate Limiting
+   - Implement exponential backoff
+   - Cache responses when possible
+   - Use bulk operations when available
+
+3. Connection Issues
+   - Check network connectivity
+   - Verify API endpoints
+   - Check SSL/TLS configuration
+
+## Support
+
+For additional support:
+- Check the [USM Anywhere API documentation](https://documentation.alienvault.com/usm-anywhere/api/)
+- Visit the [OTX API documentation](https://otx.alienvault.com/api/)
+- Submit issues through the repository's issue tracker
 
 ## Contributing
 
@@ -197,12 +312,6 @@ This project is licensed under the GNU General Public License v3.0 - see the LIC
 **Javier Ballesteros**
 - Email: javier.ballesteros@gmail.com
 - GitHub: [@javierb507](https://github.com/javierb507)
-
-## Support
-
-For issues and questions:
-- GitHub Issues: [anywhere-mcp-server/issues](https://github.com/jballesteros/anywhere-mcp-server/issues)
-- Email: javier.ballesteros@gmail.com
 
 ## Changelog
 

@@ -34,12 +34,32 @@ export class AlienVaultService {
   constructor(clientId: string, clientSecret: string, subdomain: string) {
     this.clientId = clientId;
     this.clientSecret = clientSecret;
-    this.subdomain = subdomain;
-    this.baseURL = `https://${subdomain}.alienvault.cloud/api/2.0`;
+    
+    // Clean subdomain to remove any protocol or suffix (if provided)
+    if (subdomain) {
+      this.subdomain = subdomain.replace(/^https?:\/\//, '').replace(/\.alienvault\.cloud.*$/, '');
+      this.baseURL = `https://${this.subdomain}.alienvault.cloud/api/2.0`;
+    } else {
+      this.subdomain = '';
+      this.baseURL = '';
+    }
     
     this.client = axios.create({
       timeout: 30000,
+      maxRedirects: 3,
+      validateStatus: (status) => status < 500, // Don't throw on 4xx errors
     });
+
+    // Add request interceptor for better error handling
+    this.client.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 429) {
+          console.warn('Rate limit exceeded, consider adding delays between requests');
+        }
+        return Promise.reject(error);
+      }
+    );
   }
 
   /**
@@ -109,8 +129,22 @@ export class AlienVaultService {
     timestampOccuredLte?: number
   ): Promise<AlarmsResponse> {
     try {
+      // Validate required parameters
+      if (!accountName?.trim()) {
+        throw new Error('Account name is required');
+      }
+
+      // Validate pagination parameters
+      if (page < 0) {
+        throw new Error('Page number must be non-negative');
+      }
+      
+      if (size < 1 || size > 100) {
+        throw new Error('Page size must be between 1 and 100');
+      }
+
       const params: any = {
-        account_name: accountName,
+        account_name: accountName.trim(),
         page,
         size,
       };
@@ -148,8 +182,22 @@ export class AlienVaultService {
     timestampOccuredLte?: number
   ): Promise<EventsResponse> {
     try {
+      // Validate required parameters
+      if (!accountName?.trim()) {
+        throw new Error('Account name is required');
+      }
+
+      // Validate pagination parameters
+      if (page < 0) {
+        throw new Error('Page number must be non-negative');
+      }
+      
+      if (size < 1 || size > 100) {
+        throw new Error('Page size must be between 1 and 100');
+      }
+
       const params: any = {
-        account_name: accountName,
+        account_name: accountName.trim(),
         page,
         size,
       };
@@ -300,10 +348,13 @@ export class AlienVaultService {
    */
   async getIPReputation(ip: string): Promise<any> {
     try {
-      const response = await this.client.get(`/indicators/IPv4/${encodeURIComponent(ip)}/reputation`);
+      const response = await this.client.get(`${this.otxBaseURL}/indicators/IPv4/${encodeURIComponent(ip)}/reputation`);
       return response.data;
     } catch (error) {
       console.error('Error getting IP reputation:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
       throw new Error(`Failed to get IP reputation: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
@@ -313,10 +364,13 @@ export class AlienVaultService {
    */
   async getIPGeo(ip: string): Promise<any> {
     try {
-      const response = await this.client.get(`/indicators/IPv4/${encodeURIComponent(ip)}/geo`);
+      const response = await this.client.get(`${this.otxBaseURL}/indicators/IPv4/${encodeURIComponent(ip)}/geo`);
       return response.data;
     } catch (error) {
       console.error('Error getting IP geo:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
       throw new Error(`Failed to get IP geo: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
@@ -327,10 +381,13 @@ export class AlienVaultService {
   async getMalwareInfo(indicator: string): Promise<any> {
     try {
       const indicatorType = this.getIndicatorType(indicator);
-      const response = await this.client.get(`/indicators/${indicatorType}/${encodeURIComponent(indicator)}/malware`);
+      const response = await this.client.get(`${this.otxBaseURL}/indicators/${indicatorType}/${encodeURIComponent(indicator)}/malware`);
       return response.data;
     } catch (error) {
       console.error('Error getting malware info:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
       throw new Error(`Failed to get malware info: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
@@ -340,10 +397,13 @@ export class AlienVaultService {
    */
   async getDomainWhois(domain: string): Promise<any> {
     try {
-      const response = await this.client.get(`/indicators/domain/${encodeURIComponent(domain)}/whois`);
+      const response = await this.client.get(`${this.otxBaseURL}/indicators/domain/${encodeURIComponent(domain)}/whois`);
       return response.data;
     } catch (error) {
       console.error('Error getting domain WHOIS:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
       throw new Error(`Failed to get domain WHOIS: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
@@ -353,12 +413,56 @@ export class AlienVaultService {
    */
   async getURLAnalysis(url: string): Promise<any> {
     try {
-      const response = await this.client.get(`/indicators/url/${encodeURIComponent(url)}/url_list`);
+      const response = await this.client.get(`${this.otxBaseURL}/indicators/url/${encodeURIComponent(url)}/url_list`);
       return response.data;
     } catch (error) {
       console.error('Error getting URL analysis:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
       throw new Error(`Failed to get URL analysis: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
+  }
+
+  /**
+   * Helper method to convert date strings to timestamps
+   */
+  public parseTimestamp(dateInput: string | number | Date): number {
+    if (typeof dateInput === 'number') {
+      return dateInput;
+    }
+    
+    if (typeof dateInput === 'string') {
+      // Handle relative time strings like "24h", "7d", "30m"
+      const relativeMatch = dateInput.match(/^(\d+)([hdwmy])$/i);
+      if (relativeMatch) {
+        const value = parseInt(relativeMatch[1]);
+        const unit = relativeMatch[2].toLowerCase();
+        const now = Date.now();
+        
+        switch (unit) {
+          case 'm': return now - (value * 60 * 1000);
+          case 'h': return now - (value * 60 * 60 * 1000);
+          case 'd': return now - (value * 24 * 60 * 60 * 1000);
+          case 'w': return now - (value * 7 * 24 * 60 * 60 * 1000);
+          case 'y': return now - (value * 365 * 24 * 60 * 60 * 1000);
+          default: throw new Error(`Invalid relative time unit: ${unit}`);
+        }
+      }
+      
+      // Try to parse as ISO date string
+      const parsed = Date.parse(dateInput);
+      if (isNaN(parsed)) {
+        throw new Error(`Invalid date format: ${dateInput}`);
+      }
+      return parsed;
+    }
+    
+    if (dateInput instanceof Date) {
+      return dateInput.getTime();
+    }
+    
+    throw new Error('Invalid date format');
   }
 
   /**
@@ -397,6 +501,10 @@ export class AlienVaultService {
    */
   async testConnection(): Promise<boolean> {
     try {
+      if (!this.clientId || !this.clientSecret || !this.subdomain) {
+        console.error('Missing USM Anywhere credentials');
+        return false;
+      }
       await this.ensureAuthenticated();
       return true;
     } catch (error) {

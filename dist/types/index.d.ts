@@ -2270,8 +2270,8 @@ export declare const GetAlarmsArgsSchema: z.ZodObject<{
     suppressed: z.ZodOptional<z.ZodBoolean>;
     priority: z.ZodOptional<z.ZodString>;
     status: z.ZodOptional<z.ZodString>;
-    timestamp_occured_gte: z.ZodOptional<z.ZodNumber>;
-    timestamp_occured_lte: z.ZodOptional<z.ZodNumber>;
+    timestamp_occured_gte: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodNumber]>>;
+    timestamp_occured_lte: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodNumber]>>;
 }, "strip", z.ZodTypeAny, {
     account_name: string;
     page: number;
@@ -2280,8 +2280,8 @@ export declare const GetAlarmsArgsSchema: z.ZodObject<{
     status?: string | undefined;
     priority?: string | undefined;
     suppressed?: boolean | undefined;
-    timestamp_occured_gte?: number | undefined;
-    timestamp_occured_lte?: number | undefined;
+    timestamp_occured_gte?: string | number | undefined;
+    timestamp_occured_lte?: string | number | undefined;
 }, {
     account_name: string;
     sort?: string | undefined;
@@ -2290,8 +2290,8 @@ export declare const GetAlarmsArgsSchema: z.ZodObject<{
     suppressed?: boolean | undefined;
     page?: number | undefined;
     size?: number | undefined;
-    timestamp_occured_gte?: number | undefined;
-    timestamp_occured_lte?: number | undefined;
+    timestamp_occured_gte?: string | number | undefined;
+    timestamp_occured_lte?: string | number | undefined;
 }>;
 export declare const GetEventsArgsSchema: z.ZodObject<{
     account_name: z.ZodString;
@@ -2304,8 +2304,8 @@ export declare const GetEventsArgsSchema: z.ZodObject<{
     source_name: z.ZodOptional<z.ZodString>;
     sensor_uuid: z.ZodOptional<z.ZodString>;
     source_username: z.ZodOptional<z.ZodString>;
-    timestamp_occured_gte: z.ZodOptional<z.ZodNumber>;
-    timestamp_occured_lte: z.ZodOptional<z.ZodNumber>;
+    timestamp_occured_gte: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodNumber]>>;
+    timestamp_occured_lte: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodNumber]>>;
 }, "strip", z.ZodTypeAny, {
     account_name: string;
     page: number;
@@ -2317,8 +2317,8 @@ export declare const GetEventsArgsSchema: z.ZodObject<{
     sensor_uuid?: string | undefined;
     event_name?: string | undefined;
     plugin?: string | undefined;
-    timestamp_occured_gte?: number | undefined;
-    timestamp_occured_lte?: number | undefined;
+    timestamp_occured_gte?: string | number | undefined;
+    timestamp_occured_lte?: string | number | undefined;
 }, {
     account_name: string;
     sort?: string | undefined;
@@ -2330,8 +2330,8 @@ export declare const GetEventsArgsSchema: z.ZodObject<{
     plugin?: string | undefined;
     page?: number | undefined;
     size?: number | undefined;
-    timestamp_occured_gte?: number | undefined;
-    timestamp_occured_lte?: number | undefined;
+    timestamp_occured_gte?: string | number | undefined;
+    timestamp_occured_lte?: string | number | undefined;
 }>;
 export declare const GetAlarmDetailsArgsSchema: z.ZodObject<{
     alarm_id: z.ZodString;

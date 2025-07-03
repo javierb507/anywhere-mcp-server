@@ -74,6 +74,10 @@ export declare class AlienVaultService {
      */
     getURLAnalysis(url: string): Promise<any>;
     /**
+     * Helper method to convert date strings to timestamps
+     */
+    parseTimestamp(dateInput: string | number | Date): number;
+    /**
      * Determine the indicator type based on the indicator value
      */
     private getIndicatorType;

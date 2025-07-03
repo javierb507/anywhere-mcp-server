@@ -9,8 +9,11 @@ A Model Context Protocol (MCP) server for integrating with AlienVault's USM Anyw
 - **Legacy OTX Support**: Backward compatibility with AlienVault OTX API
 - **Type-Safe**: Built with TypeScript and Zod validation
 - **MCP Protocol**: Standard Model Context Protocol implementation
-- **Claude Integration**: Ready-to-use with Claude AI assistant
-- **Cursor Support**: Integrated development environment configuration
+- **Claude Code Integration**: Ready-to-use with Claude Code IDE
+- **Input Validation**: Comprehensive parameter validation and error handling
+- **Rate Limiting**: Built-in rate limit detection and handling
+- **Flexible Authentication**: Support for dual API authentication modes
+- **Testing Suite**: Validation tests and development tools
 
 ## Available Tools
 

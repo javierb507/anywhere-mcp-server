@@ -326,8 +326,8 @@ export const GetAlarmsArgsSchema = z.object({
     suppressed: z.boolean().optional().describe("Filter by suppressed flag"),
     priority: z.string().optional().describe("Filter by alarm priority"),
     status: z.string().optional().describe("Filter by alarm status"),
-    timestamp_occured_gte: z.number().optional().describe("Filter alarms after this timestamp"),
-    timestamp_occured_lte: z.number().optional().describe("Filter alarms before this timestamp"),
+    timestamp_occured_gte: z.union([z.string(), z.number()]).optional().describe("Filter alarms after this timestamp (ISO date string, relative time like '24h', or milliseconds)"),
+    timestamp_occured_lte: z.union([z.string(), z.number()]).optional().describe("Filter alarms before this timestamp (ISO date string, relative time like '24h', or milliseconds)"),
 });
 export const GetEventsArgsSchema = z.object({
     account_name: z.string().describe("The account name"),
@@ -340,8 +340,8 @@ export const GetEventsArgsSchema = z.object({
     source_name: z.string().optional().describe("Filter by source name"),
     sensor_uuid: z.string().optional().describe("Filter by sensor UUID"),
     source_username: z.string().optional().describe("Filter by source username"),
-    timestamp_occured_gte: z.number().optional().describe("Filter events after this timestamp"),
-    timestamp_occured_lte: z.number().optional().describe("Filter events before this timestamp"),
+    timestamp_occured_gte: z.union([z.string(), z.number()]).optional().describe("Filter events after this timestamp (ISO date string, relative time like '24h', or milliseconds)"),
+    timestamp_occured_lte: z.union([z.string(), z.number()]).optional().describe("Filter events before this timestamp (ISO date string, relative time like '24h', or milliseconds)"),
 });
 export const GetAlarmDetailsArgsSchema = z.object({
     alarm_id: z.string().describe("The UUID of the alarm to retrieve"),

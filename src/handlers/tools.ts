@@ -69,12 +69,12 @@ export class ToolHandlers {
                 description: 'Filter by alarm status'
               },
               timestamp_occured_gte: {
-                type: 'number',
-                description: 'Filter alarms after this timestamp (milliseconds)'
+                type: 'string',
+                description: 'Filter alarms after this timestamp (ISO date string, relative time like "24h", or milliseconds)'
               },
               timestamp_occured_lte: {
-                type: 'number',
-                description: 'Filter alarms before this timestamp (milliseconds)'
+                type: 'string',
+                description: 'Filter alarms before this timestamp (ISO date string, relative time like "24h", or milliseconds)'
               }
             },
             required: ['account_name']
@@ -132,12 +132,12 @@ export class ToolHandlers {
                 description: 'Filter by source username'
               },
               timestamp_occured_gte: {
-                type: 'number',
-                description: 'Filter events after this timestamp (milliseconds)'
+                type: 'string',
+                description: 'Filter events after this timestamp (ISO date string, relative time like "24h", or milliseconds)'
               },
               timestamp_occured_lte: {
-                type: 'number',
-                description: 'Filter events before this timestamp (milliseconds)'
+                type: 'string',
+                description: 'Filter events before this timestamp (ISO date string, relative time like "24h", or milliseconds)'
               }
             },
             required: ['account_name']
@@ -281,6 +281,15 @@ export class ToolHandlers {
 
   private async handleGetAlarms(args: any) {
     const validatedArgs = GetAlarmsArgsSchema.parse(args);
+    
+    // Parse timestamp parameters if provided
+    const timestampOccuredGte = validatedArgs.timestamp_occured_gte 
+      ? this.alienVaultService.parseTimestamp(validatedArgs.timestamp_occured_gte)
+      : undefined;
+    const timestampOccuredLte = validatedArgs.timestamp_occured_lte 
+      ? this.alienVaultService.parseTimestamp(validatedArgs.timestamp_occured_lte)
+      : undefined;
+    
     const alarms = await this.alienVaultService.getAlarms(
       validatedArgs.account_name,
       validatedArgs.page,
@@ -289,8 +298,8 @@ export class ToolHandlers {
       validatedArgs.suppressed,
       validatedArgs.priority,
       validatedArgs.status,
-      validatedArgs.timestamp_occured_gte,
-      validatedArgs.timestamp_occured_lte
+      timestampOccuredGte,
+      timestampOccuredLte
     );
     
     return {
@@ -327,6 +336,15 @@ export class ToolHandlers {
 
   private async handleGetEvents(args: any) {
     const validatedArgs = GetEventsArgsSchema.parse(args);
+    
+    // Parse timestamp parameters if provided
+    const timestampOccuredGte = validatedArgs.timestamp_occured_gte 
+      ? this.alienVaultService.parseTimestamp(validatedArgs.timestamp_occured_gte)
+      : undefined;
+    const timestampOccuredLte = validatedArgs.timestamp_occured_lte 
+      ? this.alienVaultService.parseTimestamp(validatedArgs.timestamp_occured_lte)
+      : undefined;
+    
     const events = await this.alienVaultService.getEvents(
       validatedArgs.account_name,
       validatedArgs.page,
@@ -338,8 +356,8 @@ export class ToolHandlers {
       validatedArgs.source_name,
       validatedArgs.sensor_uuid,
       validatedArgs.source_username,
-      validatedArgs.timestamp_occured_gte,
-      validatedArgs.timestamp_occured_lte
+      timestampOccuredGte,
+      timestampOccuredLte
     );
     
     return {

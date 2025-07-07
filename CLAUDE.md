@@ -76,6 +76,14 @@ The server supports two distinct APIs with different authentication methods:
 - `get_alarm_details` - Get detailed information about a specific alarm
 - `get_event_details` - Get detailed information about a specific event
 
+### Investigation Management Tools
+- `get_investigations` - Retrieve security investigations with filtering options
+- `get_investigation_details` - Get detailed information about a specific investigation
+- `create_investigation` - Create a new security investigation
+- `update_investigation` - Update an existing investigation (status, priority, assignee, etc.)
+- `add_investigation_note` - Add notes to an investigation for documentation
+- `delete_investigation` - Delete an investigation
+
 ### Legacy OTX API Tools
 - `search_pulses` - Search threat intelligence pulses
 - `get_indicator` - Get indicator information (IP, domain, hash)
@@ -145,9 +153,20 @@ This server integrates seamlessly with Claude Code through the Model Context Pro
 
 ### Natural Language Queries
 Once configured, you can ask Claude Code questions like:
+
+**Alarms and Events:**
 - "Show me all high priority alarms from the last 24 hours"
 - "Get details for alarm ID abc-123"
 - "Find security events related to source IP 192.168.1.100"
+
+**Investigations:**
+- "Show me all open investigations assigned to john.doe"
+- "Create a new critical investigation called 'Data Breach Response' and assign it to security.team"
+- "Update investigation xyz-789 to mark it as resolved"
+- "Add a note to investigation abc-123 with the investigation findings"
+- "Show me all high priority investigations created this week"
+
+**Threat Intelligence:**
 - "Search for threat intelligence about domain malicious.com"
 - "What indicators are associated with pulse ID xyz-456?"
 

@@ -40,10 +40,13 @@ export declare class ToolHandlers {
                     priority: {
                         type: string;
                         description: string;
+                        enum?: undefined;
+                        default?: undefined;
                     };
                     status: {
                         type: string;
                         description: string;
+                        enum?: undefined;
                     };
                     timestamp_occured_gte: {
                         type: string;
@@ -60,6 +63,16 @@ export declare class ToolHandlers {
                     source_username?: undefined;
                     alarm_id?: undefined;
                     event_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    investigation_id?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
                     query?: undefined;
                     limit?: undefined;
                     indicator?: undefined;
@@ -131,6 +144,16 @@ export declare class ToolHandlers {
                     status?: undefined;
                     alarm_id?: undefined;
                     event_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    investigation_id?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
                     query?: undefined;
                     limit?: undefined;
                     indicator?: undefined;
@@ -164,6 +187,16 @@ export declare class ToolHandlers {
                     sensor_uuid?: undefined;
                     source_username?: undefined;
                     event_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    investigation_id?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
                     query?: undefined;
                     limit?: undefined;
                     indicator?: undefined;
@@ -197,6 +230,325 @@ export declare class ToolHandlers {
                     sensor_uuid?: undefined;
                     source_username?: undefined;
                     alarm_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    investigation_id?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
+                    query?: undefined;
+                    limit?: undefined;
+                    indicator?: undefined;
+                    section?: undefined;
+                    pulse_id?: undefined;
+                };
+                required: string[];
+            };
+        } | {
+            name: string;
+            description: string;
+            inputSchema: {
+                type: string;
+                properties: {
+                    account_name: {
+                        type: string;
+                        description: string;
+                    };
+                    page: {
+                        type: string;
+                        description: string;
+                        minimum: number;
+                        default: number;
+                    };
+                    size: {
+                        type: string;
+                        description: string;
+                        minimum: number;
+                        maximum: number;
+                        default: number;
+                    };
+                    sort: {
+                        type: string;
+                        description: string;
+                    };
+                    status: {
+                        type: string;
+                        description: string;
+                        enum: string[];
+                    };
+                    priority: {
+                        type: string;
+                        description: string;
+                        enum: string[];
+                        default?: undefined;
+                    };
+                    assignee: {
+                        type: string;
+                        description: string;
+                    };
+                    created_after: {
+                        type: string;
+                        description: string;
+                    };
+                    created_before: {
+                        type: string;
+                        description: string;
+                    };
+                    suppressed?: undefined;
+                    timestamp_occured_gte?: undefined;
+                    timestamp_occured_lte?: undefined;
+                    plugin?: undefined;
+                    event_name?: undefined;
+                    source_name?: undefined;
+                    sensor_uuid?: undefined;
+                    source_username?: undefined;
+                    alarm_id?: undefined;
+                    event_id?: undefined;
+                    investigation_id?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
+                    query?: undefined;
+                    limit?: undefined;
+                    indicator?: undefined;
+                    section?: undefined;
+                    pulse_id?: undefined;
+                };
+                required: string[];
+            };
+        } | {
+            name: string;
+            description: string;
+            inputSchema: {
+                type: string;
+                properties: {
+                    investigation_id: {
+                        type: string;
+                        description: string;
+                    };
+                    account_name?: undefined;
+                    page?: undefined;
+                    size?: undefined;
+                    sort?: undefined;
+                    suppressed?: undefined;
+                    priority?: undefined;
+                    status?: undefined;
+                    timestamp_occured_gte?: undefined;
+                    timestamp_occured_lte?: undefined;
+                    plugin?: undefined;
+                    event_name?: undefined;
+                    source_name?: undefined;
+                    sensor_uuid?: undefined;
+                    source_username?: undefined;
+                    alarm_id?: undefined;
+                    event_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
+                    query?: undefined;
+                    limit?: undefined;
+                    indicator?: undefined;
+                    section?: undefined;
+                    pulse_id?: undefined;
+                };
+                required: string[];
+            };
+        } | {
+            name: string;
+            description: string;
+            inputSchema: {
+                type: string;
+                properties: {
+                    account_name: {
+                        type: string;
+                        description: string;
+                    };
+                    name: {
+                        type: string;
+                        description: string;
+                        minLength: number;
+                    };
+                    description: {
+                        type: string;
+                        description: string;
+                    };
+                    priority: {
+                        type: string;
+                        description: string;
+                        enum: string[];
+                        default: string;
+                    };
+                    assignee: {
+                        type: string;
+                        description: string;
+                    };
+                    tags: {
+                        type: string;
+                        items: {
+                            type: string;
+                        };
+                        description: string;
+                    };
+                    alarm_ids: {
+                        type: string;
+                        items: {
+                            type: string;
+                        };
+                        description: string;
+                    };
+                    event_ids: {
+                        type: string;
+                        items: {
+                            type: string;
+                        };
+                        description: string;
+                    };
+                    page?: undefined;
+                    size?: undefined;
+                    sort?: undefined;
+                    suppressed?: undefined;
+                    status?: undefined;
+                    timestamp_occured_gte?: undefined;
+                    timestamp_occured_lte?: undefined;
+                    plugin?: undefined;
+                    event_name?: undefined;
+                    source_name?: undefined;
+                    sensor_uuid?: undefined;
+                    source_username?: undefined;
+                    alarm_id?: undefined;
+                    event_id?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    investigation_id?: undefined;
+                    content?: undefined;
+                    query?: undefined;
+                    limit?: undefined;
+                    indicator?: undefined;
+                    section?: undefined;
+                    pulse_id?: undefined;
+                };
+                required: string[];
+            };
+        } | {
+            name: string;
+            description: string;
+            inputSchema: {
+                type: string;
+                properties: {
+                    investigation_id: {
+                        type: string;
+                        description: string;
+                    };
+                    name: {
+                        type: string;
+                        description: string;
+                        minLength?: undefined;
+                    };
+                    description: {
+                        type: string;
+                        description: string;
+                    };
+                    status: {
+                        type: string;
+                        description: string;
+                        enum: string[];
+                    };
+                    priority: {
+                        type: string;
+                        description: string;
+                        enum: string[];
+                        default?: undefined;
+                    };
+                    assignee: {
+                        type: string;
+                        description: string;
+                    };
+                    tags: {
+                        type: string;
+                        items: {
+                            type: string;
+                        };
+                        description: string;
+                    };
+                    account_name?: undefined;
+                    page?: undefined;
+                    size?: undefined;
+                    sort?: undefined;
+                    suppressed?: undefined;
+                    timestamp_occured_gte?: undefined;
+                    timestamp_occured_lte?: undefined;
+                    plugin?: undefined;
+                    event_name?: undefined;
+                    source_name?: undefined;
+                    sensor_uuid?: undefined;
+                    source_username?: undefined;
+                    alarm_id?: undefined;
+                    event_id?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
+                    query?: undefined;
+                    limit?: undefined;
+                    indicator?: undefined;
+                    section?: undefined;
+                    pulse_id?: undefined;
+                };
+                required: string[];
+            };
+        } | {
+            name: string;
+            description: string;
+            inputSchema: {
+                type: string;
+                properties: {
+                    investigation_id: {
+                        type: string;
+                        description: string;
+                    };
+                    content: {
+                        type: string;
+                        description: string;
+                        minLength: number;
+                    };
+                    account_name?: undefined;
+                    page?: undefined;
+                    size?: undefined;
+                    sort?: undefined;
+                    suppressed?: undefined;
+                    priority?: undefined;
+                    status?: undefined;
+                    timestamp_occured_gte?: undefined;
+                    timestamp_occured_lte?: undefined;
+                    plugin?: undefined;
+                    event_name?: undefined;
+                    source_name?: undefined;
+                    sensor_uuid?: undefined;
+                    source_username?: undefined;
+                    alarm_id?: undefined;
+                    event_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
                     query?: undefined;
                     limit?: undefined;
                     indicator?: undefined;
@@ -238,6 +590,16 @@ export declare class ToolHandlers {
                     source_username?: undefined;
                     alarm_id?: undefined;
                     event_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    investigation_id?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
                     indicator?: undefined;
                     section?: undefined;
                     pulse_id?: undefined;
@@ -275,6 +637,16 @@ export declare class ToolHandlers {
                     source_username?: undefined;
                     alarm_id?: undefined;
                     event_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    investigation_id?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
                     query?: undefined;
                     limit?: undefined;
                     pulse_id?: undefined;
@@ -307,6 +679,16 @@ export declare class ToolHandlers {
                     source_username?: undefined;
                     alarm_id?: undefined;
                     event_id?: undefined;
+                    assignee?: undefined;
+                    created_after?: undefined;
+                    created_before?: undefined;
+                    investigation_id?: undefined;
+                    name?: undefined;
+                    description?: undefined;
+                    tags?: undefined;
+                    alarm_ids?: undefined;
+                    event_ids?: undefined;
+                    content?: undefined;
                     query?: undefined;
                     limit?: undefined;
                     indicator?: undefined;
@@ -324,12 +706,6 @@ export declare class ToolHandlers {
             type: string;
             text: string;
         }[];
-    } | {
-        content: {
-            type: string;
-            text: string;
-        }[];
-        isError: boolean;
     }>;
     private handleGetAlarms;
     private handleGetEvents;
@@ -338,5 +714,11 @@ export declare class ToolHandlers {
     private handleSearchPulses;
     private handleGetIndicator;
     private handleGetPulse;
+    private handleGetInvestigations;
+    private handleGetInvestigationDetails;
+    private handleCreateInvestigation;
+    private handleUpdateInvestigation;
+    private handleAddInvestigationNote;
+    private handleDeleteInvestigation;
 }
 //# sourceMappingURL=tools.d.ts.map

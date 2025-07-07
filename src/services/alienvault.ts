@@ -10,6 +10,15 @@ import {
   EventsResponseSchema,
   AlarmSchema,
   EventSchema,
+  // Investigation types
+  Investigation,
+  InvestigationsResponse,
+  CreateInvestigation,
+  UpdateInvestigation,
+  InvestigationSchema,
+  InvestigationsResponseSchema,
+  CreateInvestigationSchema,
+  UpdateInvestigationSchema,
   // Legacy OTX types
   Pulse, 
   Indicator, 
@@ -100,17 +109,26 @@ export class AlienVaultService {
   /**
    * Make an authenticated request to the USM Anywhere API
    */
-  private async makeAuthenticatedRequest(endpoint: string, params?: any): Promise<any> {
+  private async makeAuthenticatedRequest(
+    endpoint: string, 
+    params?: any, 
+    method: string = 'GET', 
+    data?: any
+  ): Promise<any> {
     await this.ensureAuthenticated();
     
-    const response = await this.client.get(`${this.baseURL}${endpoint}`, {
+    const config = {
+      method: method.toUpperCase(),
+      url: `${this.baseURL}${endpoint}`,
       headers: {
         'Authorization': `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',
       },
-      params,
-    });
+      params: method.toUpperCase() === 'GET' ? params : undefined,
+      data: method.toUpperCase() !== 'GET' ? data : undefined,
+    };
 
+    const response = await this.client.request(config);
     return response.data;
   }
 
@@ -249,6 +267,257 @@ export class AlienVaultService {
         return null;
       }
       throw new Error(`Failed to get event details: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  // Investigation Management Methods (USM Anywhere API v2.0)
+
+  /**
+   * Get investigations from USM Anywhere
+   */
+  async getInvestigations(
+    accountName: string,
+    page: number = 0,
+    size: number = 20,
+    sort?: string,
+    status?: 'open' | 'closed' | 'in_progress' | 'resolved',
+    priority?: 'low' | 'medium' | 'high' | 'critical',
+    assignee?: string,
+    createdAfter?: number,
+    createdBefore?: number
+  ): Promise<InvestigationsResponse> {
+    try {
+      // Validate required parameters
+      if (!accountName?.trim()) {
+        throw new Error('Account name is required');
+      }
+
+      // Validate pagination parameters
+      if (page < 0) {
+        throw new Error('Page number must be non-negative');
+      }
+      
+      if (size < 1 || size > 100) {
+        throw new Error('Page size must be between 1 and 100');
+      }
+
+      const params: any = {
+        account_name: accountName.trim(),
+        page,
+        size,
+      };
+
+      if (sort) params.sort = sort;
+      if (status) params.status = status;
+      if (priority) params.priority = priority;
+      if (assignee) params.assignee = assignee;
+      if (createdAfter) params.created_after = createdAfter;
+      if (createdBefore) params.created_before = createdBefore;
+
+      const data = await this.makeAuthenticatedRequest('/investigations', params);
+      return InvestigationsResponseSchema.parse(data);
+    } catch (error) {
+      console.error('Error getting investigations:', error);
+      throw new Error(`Failed to get investigations: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Get investigation details by ID
+   */
+  async getInvestigationDetails(investigationId: string): Promise<Investigation | null> {
+    try {
+      if (!investigationId?.trim()) {
+        throw new Error('Investigation ID is required');
+      }
+
+      const data = await this.makeAuthenticatedRequest(`/investigations/${investigationId}`);
+      return InvestigationSchema.parse(data);
+    } catch (error) {
+      console.error('Error getting investigation details:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
+      throw new Error(`Failed to get investigation details: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Create a new investigation
+   */
+  async createInvestigation(
+    accountName: string,
+    investigationData: CreateInvestigation
+  ): Promise<Investigation> {
+    try {
+      // Validate required parameters
+      if (!accountName?.trim()) {
+        throw new Error('Account name is required');
+      }
+
+      // Validate investigation data
+      const validatedData = CreateInvestigationSchema.parse(investigationData);
+
+      const requestBody = {
+        account_name: accountName.trim(),
+        ...validatedData,
+      };
+
+      const data = await this.makeAuthenticatedRequest('/investigations', {}, 'POST', requestBody);
+      return InvestigationSchema.parse(data);
+    } catch (error) {
+      console.error('Error creating investigation:', error);
+      throw new Error(`Failed to create investigation: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Update an existing investigation
+   */
+  async updateInvestigation(
+    investigationId: string,
+    updateData: UpdateInvestigation
+  ): Promise<Investigation> {
+    try {
+      if (!investigationId?.trim()) {
+        throw new Error('Investigation ID is required');
+      }
+
+      // Validate update data
+      const validatedData = UpdateInvestigationSchema.parse(updateData);
+
+      const data = await this.makeAuthenticatedRequest(
+        `/investigations/${investigationId}`, 
+        {}, 
+        'PUT', 
+        validatedData
+      );
+      return InvestigationSchema.parse(data);
+    } catch (error) {
+      console.error('Error updating investigation:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        throw new Error('Investigation not found');
+      }
+      throw new Error(`Failed to update investigation: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Delete an investigation
+   */
+  async deleteInvestigation(investigationId: string): Promise<boolean> {
+    try {
+      if (!investigationId?.trim()) {
+        throw new Error('Investigation ID is required');
+      }
+
+      await this.makeAuthenticatedRequest(`/investigations/${investigationId}`, {}, 'DELETE');
+      return true;
+    } catch (error) {
+      console.error('Error deleting investigation:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        throw new Error('Investigation not found');
+      }
+      throw new Error(`Failed to delete investigation: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Add a note to an investigation
+   */
+  async addInvestigationNote(investigationId: string, content: string): Promise<Investigation> {
+    try {
+      if (!investigationId?.trim()) {
+        throw new Error('Investigation ID is required');
+      }
+
+      if (!content?.trim()) {
+        throw new Error('Note content is required');
+      }
+
+      const requestBody = {
+        content: content.trim(),
+      };
+
+      const data = await this.makeAuthenticatedRequest(
+        `/investigations/${investigationId}/notes`, 
+        {}, 
+        'POST', 
+        requestBody
+      );
+      return InvestigationSchema.parse(data);
+    } catch (error) {
+      console.error('Error adding investigation note:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        throw new Error('Investigation not found');
+      }
+      throw new Error(`Failed to add investigation note: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Add alarms to an investigation
+   */
+  async addAlarmsToInvestigation(investigationId: string, alarmIds: string[]): Promise<Investigation> {
+    try {
+      if (!investigationId?.trim()) {
+        throw new Error('Investigation ID is required');
+      }
+
+      if (!alarmIds || alarmIds.length === 0) {
+        throw new Error('At least one alarm ID is required');
+      }
+
+      const requestBody = {
+        alarm_ids: alarmIds.filter(id => id?.trim()),
+      };
+
+      const data = await this.makeAuthenticatedRequest(
+        `/investigations/${investigationId}/alarms`, 
+        {}, 
+        'POST', 
+        requestBody
+      );
+      return InvestigationSchema.parse(data);
+    } catch (error) {
+      console.error('Error adding alarms to investigation:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        throw new Error('Investigation not found');
+      }
+      throw new Error(`Failed to add alarms to investigation: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Add events to an investigation
+   */
+  async addEventsToInvestigation(investigationId: string, eventIds: string[]): Promise<Investigation> {
+    try {
+      if (!investigationId?.trim()) {
+        throw new Error('Investigation ID is required');
+      }
+
+      if (!eventIds || eventIds.length === 0) {
+        throw new Error('At least one event ID is required');
+      }
+
+      const requestBody = {
+        event_ids: eventIds.filter(id => id?.trim()),
+      };
+
+      const data = await this.makeAuthenticatedRequest(
+        `/investigations/${investigationId}/events`, 
+        {}, 
+        'POST', 
+        requestBody
+      );
+      return InvestigationSchema.parse(data);
+    } catch (error) {
+      console.error('Error adding events to investigation:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        throw new Error('Investigation not found');
+      }
+      throw new Error(`Failed to add events to investigation: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 

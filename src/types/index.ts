@@ -396,4 +396,138 @@ export type GetAlarmDetailsArgs = z.infer<typeof GetAlarmDetailsArgsSchema>;
 export type GetEventDetailsArgs = z.infer<typeof GetEventDetailsArgsSchema>;
 export type SearchPulsesArgs = z.infer<typeof SearchPulsesArgsSchema>;
 export type GetIndicatorArgs = z.infer<typeof GetIndicatorArgsSchema>;
-export type GetPulseArgs = z.infer<typeof GetPulseArgsSchema>; 
+export type GetPulseArgs = z.infer<typeof GetPulseArgsSchema>;
+
+// Investigation Types
+export const InvestigationSchema = z.object({
+  uuid: z.string(),
+  name: z.string(),
+  description: z.string().optional(),
+  status: z.enum(['open', 'closed', 'in_progress', 'resolved']),
+  priority: z.enum(['low', 'medium', 'high', 'critical']),
+  assignee: z.string().optional(),
+  created_by: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+  closed_at: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  alarm_count: z.number().default(0),
+  event_count: z.number().default(0),
+  findings: z.array(z.object({
+    id: z.string(),
+    type: z.string(),
+    description: z.string(),
+    severity: z.enum(['low', 'medium', 'high', 'critical']),
+    created_at: z.string(),
+  })).optional(),
+  alarms: z.array(z.string()).optional(), // Array of alarm UUIDs
+  events: z.array(z.string()).optional(), // Array of event UUIDs
+  notes: z.array(z.object({
+    id: z.string(),
+    content: z.string(),
+    author: z.string(),
+    created_at: z.string(),
+  })).optional(),
+  _links: z.object({
+    self: z.object({
+      href: z.string(),
+      templated: z.boolean().optional(),
+    }),
+  }).optional(),
+});
+
+export const InvestigationsResponseSchema = z.object({
+  _embedded: z.object({
+    investigations: z.array(InvestigationSchema),
+  }),
+  _links: z.object({
+    first: z.object({ href: z.string() }).optional(),
+    self: z.object({ href: z.string() }),
+    next: z.object({ href: z.string() }).optional(),
+    last: z.object({ href: z.string() }).optional(),
+  }),
+  page: z.object({
+    size: z.number(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    number: z.number(),
+  }),
+});
+
+export const CreateInvestigationSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().optional(),
+  priority: z.enum(['low', 'medium', 'high', 'critical']).default('medium'),
+  assignee: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  alarm_ids: z.array(z.string()).optional(),
+  event_ids: z.array(z.string()).optional(),
+});
+
+export const UpdateInvestigationSchema = z.object({
+  name: z.string().optional(),
+  description: z.string().optional(),
+  status: z.enum(['open', 'closed', 'in_progress', 'resolved']).optional(),
+  priority: z.enum(['low', 'medium', 'high', 'critical']).optional(),
+  assignee: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+export type Investigation = z.infer<typeof InvestigationSchema>;
+export type InvestigationsResponse = z.infer<typeof InvestigationsResponseSchema>;
+export type CreateInvestigation = z.infer<typeof CreateInvestigationSchema>;
+export type UpdateInvestigation = z.infer<typeof UpdateInvestigationSchema>;
+
+// MCP Tool Arguments for Investigations
+export const GetInvestigationsArgsSchema = z.object({
+  account_name: z.string().describe("The account name"),
+  page: z.number().min(0).default(0).describe("Page number (zero based)"),
+  size: z.number().min(1).max(100).default(20).describe("Number of results per page"),
+  sort: z.string().optional().describe("Sort parameter and direction (e.g., 'created_at,desc')"),
+  status: z.enum(['open', 'closed', 'in_progress', 'resolved']).optional().describe("Filter by investigation status"),
+  priority: z.enum(['low', 'medium', 'high', 'critical']).optional().describe("Filter by investigation priority"),
+  assignee: z.string().optional().describe("Filter by assignee"),
+  created_after: z.number().optional().describe("Filter investigations created after this timestamp"),
+  created_before: z.number().optional().describe("Filter investigations created before this timestamp"),
+});
+
+export const GetInvestigationDetailsArgsSchema = z.object({
+  investigation_id: z.string().describe("The UUID of the investigation to retrieve"),
+});
+
+export const CreateInvestigationArgsSchema = z.object({
+  account_name: z.string().describe("The account name"),
+  name: z.string().min(1).describe("Investigation name"),
+  description: z.string().optional().describe("Investigation description"),
+  priority: z.enum(['low', 'medium', 'high', 'critical']).default('medium').describe("Investigation priority"),
+  assignee: z.string().optional().describe("User to assign the investigation to"),
+  tags: z.array(z.string()).optional().describe("Tags for the investigation"),
+  alarm_ids: z.array(z.string()).optional().describe("Alarm UUIDs to include in the investigation"),
+  event_ids: z.array(z.string()).optional().describe("Event UUIDs to include in the investigation"),
+});
+
+export const UpdateInvestigationArgsSchema = z.object({
+  investigation_id: z.string().describe("The UUID of the investigation to update"),
+  name: z.string().optional().describe("New investigation name"),
+  description: z.string().optional().describe("New investigation description"),
+  status: z.enum(['open', 'closed', 'in_progress', 'resolved']).optional().describe("New investigation status"),
+  priority: z.enum(['low', 'medium', 'high', 'critical']).optional().describe("New investigation priority"),
+  assignee: z.string().optional().describe("New assignee for the investigation"),
+  tags: z.array(z.string()).optional().describe("New tags for the investigation"),
+});
+
+export const AddInvestigationNoteArgsSchema = z.object({
+  investigation_id: z.string().describe("The UUID of the investigation"),
+  content: z.string().min(1).describe("Note content"),
+});
+
+export const DeleteInvestigationArgsSchema = z.object({
+  investigation_id: z.string().describe("The UUID of the investigation to delete"),
+});
+
+export type GetInvestigationsArgs = z.infer<typeof GetInvestigationsArgsSchema>;
+export type GetInvestigationDetailsArgs = z.infer<typeof GetInvestigationDetailsArgsSchema>;
+export type CreateInvestigationArgs = z.infer<typeof CreateInvestigationArgsSchema>;
+export type UpdateInvestigationArgs = z.infer<typeof UpdateInvestigationArgsSchema>;
+export type AddInvestigationNoteArgs = z.infer<typeof AddInvestigationNoteArgsSchema>;
+export type DeleteInvestigationArgs = z.infer<typeof DeleteInvestigationArgsSchema>; 

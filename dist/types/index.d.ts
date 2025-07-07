@@ -2381,4 +2381,725 @@ export type GetEventDetailsArgs = z.infer<typeof GetEventDetailsArgsSchema>;
 export type SearchPulsesArgs = z.infer<typeof SearchPulsesArgsSchema>;
 export type GetIndicatorArgs = z.infer<typeof GetIndicatorArgsSchema>;
 export type GetPulseArgs = z.infer<typeof GetPulseArgsSchema>;
+export declare const InvestigationSchema: z.ZodObject<{
+    uuid: z.ZodString;
+    name: z.ZodString;
+    description: z.ZodOptional<z.ZodString>;
+    status: z.ZodEnum<["open", "closed", "in_progress", "resolved"]>;
+    priority: z.ZodEnum<["low", "medium", "high", "critical"]>;
+    assignee: z.ZodOptional<z.ZodString>;
+    created_by: z.ZodString;
+    created_at: z.ZodString;
+    updated_at: z.ZodString;
+    closed_at: z.ZodOptional<z.ZodString>;
+    tags: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    alarm_count: z.ZodDefault<z.ZodNumber>;
+    event_count: z.ZodDefault<z.ZodNumber>;
+    findings: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        type: z.ZodString;
+        description: z.ZodString;
+        severity: z.ZodEnum<["low", "medium", "high", "critical"]>;
+        created_at: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        type: string;
+        id: string;
+        description: string;
+        created_at: string;
+        severity: "low" | "medium" | "high" | "critical";
+    }, {
+        type: string;
+        id: string;
+        description: string;
+        created_at: string;
+        severity: "low" | "medium" | "high" | "critical";
+    }>, "many">>;
+    alarms: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    events: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    notes: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        content: z.ZodString;
+        author: z.ZodString;
+        created_at: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        content: string;
+        created_at: string;
+        author: string;
+    }, {
+        id: string;
+        content: string;
+        created_at: string;
+        author: string;
+    }>, "many">>;
+    _links: z.ZodOptional<z.ZodObject<{
+        self: z.ZodObject<{
+            href: z.ZodString;
+            templated: z.ZodOptional<z.ZodBoolean>;
+        }, "strip", z.ZodTypeAny, {
+            href: string;
+            templated?: boolean | undefined;
+        }, {
+            href: string;
+            templated?: boolean | undefined;
+        }>;
+    }, "strip", z.ZodTypeAny, {
+        self: {
+            href: string;
+            templated?: boolean | undefined;
+        };
+    }, {
+        self: {
+            href: string;
+            templated?: boolean | undefined;
+        };
+    }>>;
+}, "strip", z.ZodTypeAny, {
+    status: "open" | "closed" | "in_progress" | "resolved";
+    uuid: string;
+    priority: "low" | "medium" | "high" | "critical";
+    name: string;
+    created_by: string;
+    created_at: string;
+    updated_at: string;
+    alarm_count: number;
+    event_count: number;
+    _links?: {
+        self: {
+            href: string;
+            templated?: boolean | undefined;
+        };
+    } | undefined;
+    events?: string[] | undefined;
+    alarms?: string[] | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+    closed_at?: string | undefined;
+    findings?: {
+        type: string;
+        id: string;
+        description: string;
+        created_at: string;
+        severity: "low" | "medium" | "high" | "critical";
+    }[] | undefined;
+    notes?: {
+        id: string;
+        content: string;
+        created_at: string;
+        author: string;
+    }[] | undefined;
+}, {
+    status: "open" | "closed" | "in_progress" | "resolved";
+    uuid: string;
+    priority: "low" | "medium" | "high" | "critical";
+    name: string;
+    created_by: string;
+    created_at: string;
+    updated_at: string;
+    _links?: {
+        self: {
+            href: string;
+            templated?: boolean | undefined;
+        };
+    } | undefined;
+    events?: string[] | undefined;
+    alarms?: string[] | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+    closed_at?: string | undefined;
+    alarm_count?: number | undefined;
+    event_count?: number | undefined;
+    findings?: {
+        type: string;
+        id: string;
+        description: string;
+        created_at: string;
+        severity: "low" | "medium" | "high" | "critical";
+    }[] | undefined;
+    notes?: {
+        id: string;
+        content: string;
+        created_at: string;
+        author: string;
+    }[] | undefined;
+}>;
+export declare const InvestigationsResponseSchema: z.ZodObject<{
+    _embedded: z.ZodObject<{
+        investigations: z.ZodArray<z.ZodObject<{
+            uuid: z.ZodString;
+            name: z.ZodString;
+            description: z.ZodOptional<z.ZodString>;
+            status: z.ZodEnum<["open", "closed", "in_progress", "resolved"]>;
+            priority: z.ZodEnum<["low", "medium", "high", "critical"]>;
+            assignee: z.ZodOptional<z.ZodString>;
+            created_by: z.ZodString;
+            created_at: z.ZodString;
+            updated_at: z.ZodString;
+            closed_at: z.ZodOptional<z.ZodString>;
+            tags: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            alarm_count: z.ZodDefault<z.ZodNumber>;
+            event_count: z.ZodDefault<z.ZodNumber>;
+            findings: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                id: z.ZodString;
+                type: z.ZodString;
+                description: z.ZodString;
+                severity: z.ZodEnum<["low", "medium", "high", "critical"]>;
+                created_at: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                type: string;
+                id: string;
+                description: string;
+                created_at: string;
+                severity: "low" | "medium" | "high" | "critical";
+            }, {
+                type: string;
+                id: string;
+                description: string;
+                created_at: string;
+                severity: "low" | "medium" | "high" | "critical";
+            }>, "many">>;
+            alarms: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            events: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            notes: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                id: z.ZodString;
+                content: z.ZodString;
+                author: z.ZodString;
+                created_at: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                id: string;
+                content: string;
+                created_at: string;
+                author: string;
+            }, {
+                id: string;
+                content: string;
+                created_at: string;
+                author: string;
+            }>, "many">>;
+            _links: z.ZodOptional<z.ZodObject<{
+                self: z.ZodObject<{
+                    href: z.ZodString;
+                    templated: z.ZodOptional<z.ZodBoolean>;
+                }, "strip", z.ZodTypeAny, {
+                    href: string;
+                    templated?: boolean | undefined;
+                }, {
+                    href: string;
+                    templated?: boolean | undefined;
+                }>;
+            }, "strip", z.ZodTypeAny, {
+                self: {
+                    href: string;
+                    templated?: boolean | undefined;
+                };
+            }, {
+                self: {
+                    href: string;
+                    templated?: boolean | undefined;
+                };
+            }>>;
+        }, "strip", z.ZodTypeAny, {
+            status: "open" | "closed" | "in_progress" | "resolved";
+            uuid: string;
+            priority: "low" | "medium" | "high" | "critical";
+            name: string;
+            created_by: string;
+            created_at: string;
+            updated_at: string;
+            alarm_count: number;
+            event_count: number;
+            _links?: {
+                self: {
+                    href: string;
+                    templated?: boolean | undefined;
+                };
+            } | undefined;
+            events?: string[] | undefined;
+            alarms?: string[] | undefined;
+            description?: string | undefined;
+            tags?: string[] | undefined;
+            assignee?: string | undefined;
+            closed_at?: string | undefined;
+            findings?: {
+                type: string;
+                id: string;
+                description: string;
+                created_at: string;
+                severity: "low" | "medium" | "high" | "critical";
+            }[] | undefined;
+            notes?: {
+                id: string;
+                content: string;
+                created_at: string;
+                author: string;
+            }[] | undefined;
+        }, {
+            status: "open" | "closed" | "in_progress" | "resolved";
+            uuid: string;
+            priority: "low" | "medium" | "high" | "critical";
+            name: string;
+            created_by: string;
+            created_at: string;
+            updated_at: string;
+            _links?: {
+                self: {
+                    href: string;
+                    templated?: boolean | undefined;
+                };
+            } | undefined;
+            events?: string[] | undefined;
+            alarms?: string[] | undefined;
+            description?: string | undefined;
+            tags?: string[] | undefined;
+            assignee?: string | undefined;
+            closed_at?: string | undefined;
+            alarm_count?: number | undefined;
+            event_count?: number | undefined;
+            findings?: {
+                type: string;
+                id: string;
+                description: string;
+                created_at: string;
+                severity: "low" | "medium" | "high" | "critical";
+            }[] | undefined;
+            notes?: {
+                id: string;
+                content: string;
+                created_at: string;
+                author: string;
+            }[] | undefined;
+        }>, "many">;
+    }, "strip", z.ZodTypeAny, {
+        investigations: {
+            status: "open" | "closed" | "in_progress" | "resolved";
+            uuid: string;
+            priority: "low" | "medium" | "high" | "critical";
+            name: string;
+            created_by: string;
+            created_at: string;
+            updated_at: string;
+            alarm_count: number;
+            event_count: number;
+            _links?: {
+                self: {
+                    href: string;
+                    templated?: boolean | undefined;
+                };
+            } | undefined;
+            events?: string[] | undefined;
+            alarms?: string[] | undefined;
+            description?: string | undefined;
+            tags?: string[] | undefined;
+            assignee?: string | undefined;
+            closed_at?: string | undefined;
+            findings?: {
+                type: string;
+                id: string;
+                description: string;
+                created_at: string;
+                severity: "low" | "medium" | "high" | "critical";
+            }[] | undefined;
+            notes?: {
+                id: string;
+                content: string;
+                created_at: string;
+                author: string;
+            }[] | undefined;
+        }[];
+    }, {
+        investigations: {
+            status: "open" | "closed" | "in_progress" | "resolved";
+            uuid: string;
+            priority: "low" | "medium" | "high" | "critical";
+            name: string;
+            created_by: string;
+            created_at: string;
+            updated_at: string;
+            _links?: {
+                self: {
+                    href: string;
+                    templated?: boolean | undefined;
+                };
+            } | undefined;
+            events?: string[] | undefined;
+            alarms?: string[] | undefined;
+            description?: string | undefined;
+            tags?: string[] | undefined;
+            assignee?: string | undefined;
+            closed_at?: string | undefined;
+            alarm_count?: number | undefined;
+            event_count?: number | undefined;
+            findings?: {
+                type: string;
+                id: string;
+                description: string;
+                created_at: string;
+                severity: "low" | "medium" | "high" | "critical";
+            }[] | undefined;
+            notes?: {
+                id: string;
+                content: string;
+                created_at: string;
+                author: string;
+            }[] | undefined;
+        }[];
+    }>;
+    _links: z.ZodObject<{
+        first: z.ZodOptional<z.ZodObject<{
+            href: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            href: string;
+        }, {
+            href: string;
+        }>>;
+        self: z.ZodObject<{
+            href: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            href: string;
+        }, {
+            href: string;
+        }>;
+        next: z.ZodOptional<z.ZodObject<{
+            href: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            href: string;
+        }, {
+            href: string;
+        }>>;
+        last: z.ZodOptional<z.ZodObject<{
+            href: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            href: string;
+        }, {
+            href: string;
+        }>>;
+    }, "strip", z.ZodTypeAny, {
+        self: {
+            href: string;
+        };
+        first?: {
+            href: string;
+        } | undefined;
+        next?: {
+            href: string;
+        } | undefined;
+        last?: {
+            href: string;
+        } | undefined;
+    }, {
+        self: {
+            href: string;
+        };
+        first?: {
+            href: string;
+        } | undefined;
+        next?: {
+            href: string;
+        } | undefined;
+        last?: {
+            href: string;
+        } | undefined;
+    }>;
+    page: z.ZodObject<{
+        size: z.ZodNumber;
+        totalElements: z.ZodNumber;
+        totalPages: z.ZodNumber;
+        number: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        number: number;
+        size: number;
+        totalElements: number;
+        totalPages: number;
+    }, {
+        number: number;
+        size: number;
+        totalElements: number;
+        totalPages: number;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    _links: {
+        self: {
+            href: string;
+        };
+        first?: {
+            href: string;
+        } | undefined;
+        next?: {
+            href: string;
+        } | undefined;
+        last?: {
+            href: string;
+        } | undefined;
+    };
+    page: {
+        number: number;
+        size: number;
+        totalElements: number;
+        totalPages: number;
+    };
+    _embedded: {
+        investigations: {
+            status: "open" | "closed" | "in_progress" | "resolved";
+            uuid: string;
+            priority: "low" | "medium" | "high" | "critical";
+            name: string;
+            created_by: string;
+            created_at: string;
+            updated_at: string;
+            alarm_count: number;
+            event_count: number;
+            _links?: {
+                self: {
+                    href: string;
+                    templated?: boolean | undefined;
+                };
+            } | undefined;
+            events?: string[] | undefined;
+            alarms?: string[] | undefined;
+            description?: string | undefined;
+            tags?: string[] | undefined;
+            assignee?: string | undefined;
+            closed_at?: string | undefined;
+            findings?: {
+                type: string;
+                id: string;
+                description: string;
+                created_at: string;
+                severity: "low" | "medium" | "high" | "critical";
+            }[] | undefined;
+            notes?: {
+                id: string;
+                content: string;
+                created_at: string;
+                author: string;
+            }[] | undefined;
+        }[];
+    };
+}, {
+    _links: {
+        self: {
+            href: string;
+        };
+        first?: {
+            href: string;
+        } | undefined;
+        next?: {
+            href: string;
+        } | undefined;
+        last?: {
+            href: string;
+        } | undefined;
+    };
+    page: {
+        number: number;
+        size: number;
+        totalElements: number;
+        totalPages: number;
+    };
+    _embedded: {
+        investigations: {
+            status: "open" | "closed" | "in_progress" | "resolved";
+            uuid: string;
+            priority: "low" | "medium" | "high" | "critical";
+            name: string;
+            created_by: string;
+            created_at: string;
+            updated_at: string;
+            _links?: {
+                self: {
+                    href: string;
+                    templated?: boolean | undefined;
+                };
+            } | undefined;
+            events?: string[] | undefined;
+            alarms?: string[] | undefined;
+            description?: string | undefined;
+            tags?: string[] | undefined;
+            assignee?: string | undefined;
+            closed_at?: string | undefined;
+            alarm_count?: number | undefined;
+            event_count?: number | undefined;
+            findings?: {
+                type: string;
+                id: string;
+                description: string;
+                created_at: string;
+                severity: "low" | "medium" | "high" | "critical";
+            }[] | undefined;
+            notes?: {
+                id: string;
+                content: string;
+                created_at: string;
+                author: string;
+            }[] | undefined;
+        }[];
+    };
+}>;
+export declare const CreateInvestigationSchema: z.ZodObject<{
+    name: z.ZodString;
+    description: z.ZodOptional<z.ZodString>;
+    priority: z.ZodDefault<z.ZodEnum<["low", "medium", "high", "critical"]>>;
+    assignee: z.ZodOptional<z.ZodString>;
+    tags: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    alarm_ids: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    event_ids: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    priority: "low" | "medium" | "high" | "critical";
+    name: string;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+    alarm_ids?: string[] | undefined;
+    event_ids?: string[] | undefined;
+}, {
+    name: string;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+    alarm_ids?: string[] | undefined;
+    event_ids?: string[] | undefined;
+}>;
+export declare const UpdateInvestigationSchema: z.ZodObject<{
+    name: z.ZodOptional<z.ZodString>;
+    description: z.ZodOptional<z.ZodString>;
+    status: z.ZodOptional<z.ZodEnum<["open", "closed", "in_progress", "resolved"]>>;
+    priority: z.ZodOptional<z.ZodEnum<["low", "medium", "high", "critical"]>>;
+    assignee: z.ZodOptional<z.ZodString>;
+    tags: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    status?: "open" | "closed" | "in_progress" | "resolved" | undefined;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    name?: string | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+}, {
+    status?: "open" | "closed" | "in_progress" | "resolved" | undefined;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    name?: string | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+}>;
+export type Investigation = z.infer<typeof InvestigationSchema>;
+export type InvestigationsResponse = z.infer<typeof InvestigationsResponseSchema>;
+export type CreateInvestigation = z.infer<typeof CreateInvestigationSchema>;
+export type UpdateInvestigation = z.infer<typeof UpdateInvestigationSchema>;
+export declare const GetInvestigationsArgsSchema: z.ZodObject<{
+    account_name: z.ZodString;
+    page: z.ZodDefault<z.ZodNumber>;
+    size: z.ZodDefault<z.ZodNumber>;
+    sort: z.ZodOptional<z.ZodString>;
+    status: z.ZodOptional<z.ZodEnum<["open", "closed", "in_progress", "resolved"]>>;
+    priority: z.ZodOptional<z.ZodEnum<["low", "medium", "high", "critical"]>>;
+    assignee: z.ZodOptional<z.ZodString>;
+    created_after: z.ZodOptional<z.ZodNumber>;
+    created_before: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    account_name: string;
+    page: number;
+    size: number;
+    sort?: string | undefined;
+    status?: "open" | "closed" | "in_progress" | "resolved" | undefined;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    assignee?: string | undefined;
+    created_after?: number | undefined;
+    created_before?: number | undefined;
+}, {
+    account_name: string;
+    sort?: string | undefined;
+    status?: "open" | "closed" | "in_progress" | "resolved" | undefined;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    page?: number | undefined;
+    size?: number | undefined;
+    assignee?: string | undefined;
+    created_after?: number | undefined;
+    created_before?: number | undefined;
+}>;
+export declare const GetInvestigationDetailsArgsSchema: z.ZodObject<{
+    investigation_id: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    investigation_id: string;
+}, {
+    investigation_id: string;
+}>;
+export declare const CreateInvestigationArgsSchema: z.ZodObject<{
+    account_name: z.ZodString;
+    name: z.ZodString;
+    description: z.ZodOptional<z.ZodString>;
+    priority: z.ZodDefault<z.ZodEnum<["low", "medium", "high", "critical"]>>;
+    assignee: z.ZodOptional<z.ZodString>;
+    tags: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    alarm_ids: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    event_ids: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    priority: "low" | "medium" | "high" | "critical";
+    account_name: string;
+    name: string;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+    alarm_ids?: string[] | undefined;
+    event_ids?: string[] | undefined;
+}, {
+    account_name: string;
+    name: string;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+    alarm_ids?: string[] | undefined;
+    event_ids?: string[] | undefined;
+}>;
+export declare const UpdateInvestigationArgsSchema: z.ZodObject<{
+    investigation_id: z.ZodString;
+    name: z.ZodOptional<z.ZodString>;
+    description: z.ZodOptional<z.ZodString>;
+    status: z.ZodOptional<z.ZodEnum<["open", "closed", "in_progress", "resolved"]>>;
+    priority: z.ZodOptional<z.ZodEnum<["low", "medium", "high", "critical"]>>;
+    assignee: z.ZodOptional<z.ZodString>;
+    tags: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    investigation_id: string;
+    status?: "open" | "closed" | "in_progress" | "resolved" | undefined;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    name?: string | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+}, {
+    investigation_id: string;
+    status?: "open" | "closed" | "in_progress" | "resolved" | undefined;
+    priority?: "low" | "medium" | "high" | "critical" | undefined;
+    name?: string | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    assignee?: string | undefined;
+}>;
+export declare const AddInvestigationNoteArgsSchema: z.ZodObject<{
+    investigation_id: z.ZodString;
+    content: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    content: string;
+    investigation_id: string;
+}, {
+    content: string;
+    investigation_id: string;
+}>;
+export declare const DeleteInvestigationArgsSchema: z.ZodObject<{
+    investigation_id: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    investigation_id: string;
+}, {
+    investigation_id: string;
+}>;
+export type GetInvestigationsArgs = z.infer<typeof GetInvestigationsArgsSchema>;
+export type GetInvestigationDetailsArgs = z.infer<typeof GetInvestigationDetailsArgsSchema>;
+export type CreateInvestigationArgs = z.infer<typeof CreateInvestigationArgsSchema>;
+export type UpdateInvestigationArgs = z.infer<typeof UpdateInvestigationArgsSchema>;
+export type AddInvestigationNoteArgs = z.infer<typeof AddInvestigationNoteArgsSchema>;
+export type DeleteInvestigationArgs = z.infer<typeof DeleteInvestigationArgsSchema>;
 //# sourceMappingURL=index.d.ts.map

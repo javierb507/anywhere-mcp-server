@@ -1,6 +1,8 @@
 import { 
 // USM Anywhere API args
 GetAlarmsArgsSchema, GetEventsArgsSchema, GetAlarmDetailsArgsSchema, GetEventDetailsArgsSchema, 
+// Investigation API args
+GetInvestigationsArgsSchema, GetInvestigationDetailsArgsSchema, CreateInvestigationArgsSchema, UpdateInvestigationArgsSchema, AddInvestigationNoteArgsSchema, DeleteInvestigationArgsSchema, 
 // Legacy OTX API args
 SearchPulsesArgsSchema, GetIndicatorArgsSchema, GetPulseArgsSchema } from '../types/index.js';
 export class ToolHandlers {
@@ -157,6 +159,204 @@ export class ToolHandlers {
                         required: ['event_id']
                     }
                 },
+                // Investigation Management Tools
+                {
+                    name: 'get_investigations',
+                    description: 'Get security investigations from USM Anywhere',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            account_name: {
+                                type: 'string',
+                                description: 'The account name (required)'
+                            },
+                            page: {
+                                type: 'number',
+                                description: 'Page number (zero based)',
+                                minimum: 0,
+                                default: 0
+                            },
+                            size: {
+                                type: 'number',
+                                description: 'Number of results per page (1-100)',
+                                minimum: 1,
+                                maximum: 100,
+                                default: 20
+                            },
+                            sort: {
+                                type: 'string',
+                                description: 'Sort parameter and direction (e.g., "created_at,desc")'
+                            },
+                            status: {
+                                type: 'string',
+                                description: 'Filter by investigation status',
+                                enum: ['open', 'closed', 'in_progress', 'resolved']
+                            },
+                            priority: {
+                                type: 'string',
+                                description: 'Filter by investigation priority',
+                                enum: ['low', 'medium', 'high', 'critical']
+                            },
+                            assignee: {
+                                type: 'string',
+                                description: 'Filter by assignee username'
+                            },
+                            created_after: {
+                                type: 'number',
+                                description: 'Filter investigations created after this timestamp (milliseconds)'
+                            },
+                            created_before: {
+                                type: 'number',
+                                description: 'Filter investigations created before this timestamp (milliseconds)'
+                            }
+                        },
+                        required: ['account_name']
+                    }
+                },
+                {
+                    name: 'get_investigation_details',
+                    description: 'Get detailed information about a specific investigation',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            investigation_id: {
+                                type: 'string',
+                                description: 'The UUID of the investigation to retrieve'
+                            }
+                        },
+                        required: ['investigation_id']
+                    }
+                },
+                {
+                    name: 'create_investigation',
+                    description: 'Create a new security investigation',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            account_name: {
+                                type: 'string',
+                                description: 'The account name (required)'
+                            },
+                            name: {
+                                type: 'string',
+                                description: 'Investigation name (required)',
+                                minLength: 1
+                            },
+                            description: {
+                                type: 'string',
+                                description: 'Investigation description'
+                            },
+                            priority: {
+                                type: 'string',
+                                description: 'Investigation priority',
+                                enum: ['low', 'medium', 'high', 'critical'],
+                                default: 'medium'
+                            },
+                            assignee: {
+                                type: 'string',
+                                description: 'Username to assign the investigation to'
+                            },
+                            tags: {
+                                type: 'array',
+                                items: {
+                                    type: 'string'
+                                },
+                                description: 'Tags for the investigation'
+                            },
+                            alarm_ids: {
+                                type: 'array',
+                                items: {
+                                    type: 'string'
+                                },
+                                description: 'Alarm UUIDs to include in the investigation'
+                            },
+                            event_ids: {
+                                type: 'array',
+                                items: {
+                                    type: 'string'
+                                },
+                                description: 'Event UUIDs to include in the investigation'
+                            }
+                        },
+                        required: ['account_name', 'name']
+                    }
+                },
+                {
+                    name: 'update_investigation',
+                    description: 'Update an existing investigation',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            investigation_id: {
+                                type: 'string',
+                                description: 'The UUID of the investigation to update'
+                            },
+                            name: {
+                                type: 'string',
+                                description: 'New investigation name'
+                            },
+                            description: {
+                                type: 'string',
+                                description: 'New investigation description'
+                            },
+                            status: {
+                                type: 'string',
+                                description: 'New investigation status',
+                                enum: ['open', 'closed', 'in_progress', 'resolved']
+                            },
+                            priority: {
+                                type: 'string',
+                                description: 'New investigation priority',
+                                enum: ['low', 'medium', 'high', 'critical']
+                            },
+                            assignee: {
+                                type: 'string',
+                                description: 'New assignee username'
+                            },
+                            tags: {
+                                type: 'array',
+                                items: {
+                                    type: 'string'
+                                },
+                                description: 'New tags for the investigation'
+                            }
+                        },
+                        required: ['investigation_id']
+                    }
+                },
+                {
+                    name: 'add_investigation_note',
+                    description: 'Add a note to an investigation',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            investigation_id: {
+                                type: 'string',
+                                description: 'The UUID of the investigation'
+                            },
+                            content: {
+                                type: 'string',
+                                description: 'Note content',
+                                minLength: 1
+                            }
+                        },
+                        required: ['investigation_id', 'content']
+                    }
+                },
+                {
+                    name: 'delete_investigation',
+                    description: 'Delete an investigation',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            investigation_id: {
+                                type: 'string',
+                                description: 'The UUID of the investigation to delete'
+                            }
+                        },
+                        required: ['investigation_id']
+                    }
+                },
                 // Legacy OTX API tools (for backward compatibility)
                 {
                     name: 'search_pulses',
@@ -231,6 +431,19 @@ export class ToolHandlers {
                     return await this.handleGetAlarmDetails(args);
                 case 'get_event_details':
                     return await this.handleGetEventDetails(args);
+                // Investigation Management tools
+                case 'get_investigations':
+                    return await this.handleGetInvestigations(args);
+                case 'get_investigation_details':
+                    return await this.handleGetInvestigationDetails(args);
+                case 'create_investigation':
+                    return await this.handleCreateInvestigation(args);
+                case 'update_investigation':
+                    return await this.handleUpdateInvestigation(args);
+                case 'add_investigation_note':
+                    return await this.handleAddInvestigationNote(args);
+                case 'delete_investigation':
+                    return await this.handleDeleteInvestigation(args);
                 // Legacy OTX API tools
                 case 'search_pulses':
                     return await this.handleSearchPulses(args);
@@ -455,6 +668,174 @@ export class ToolHandlers {
                 }
             ]
         };
+    }
+    // Investigation Management handlers
+    async handleGetInvestigations(args) {
+        const validatedArgs = GetInvestigationsArgsSchema.parse(args);
+        const investigations = await this.alienVaultService.getInvestigations(validatedArgs.account_name, validatedArgs.page, validatedArgs.size, validatedArgs.sort, validatedArgs.status, validatedArgs.priority, validatedArgs.assignee, validatedArgs.created_after, validatedArgs.created_before);
+        return {
+            content: [
+                {
+                    type: 'text',
+                    text: JSON.stringify({
+                        account_name: validatedArgs.account_name,
+                        page: investigations.page,
+                        total_investigations: investigations.page.totalElements,
+                        investigations: investigations._embedded.investigations.map(investigation => ({
+                            uuid: investigation.uuid,
+                            name: investigation.name,
+                            description: investigation.description,
+                            status: investigation.status,
+                            priority: investigation.priority,
+                            assignee: investigation.assignee,
+                            created_by: investigation.created_by,
+                            created_at: investigation.created_at,
+                            updated_at: investigation.updated_at,
+                            closed_at: investigation.closed_at,
+                            tags: investigation.tags,
+                            alarm_count: investigation.alarm_count,
+                            event_count: investigation.event_count
+                        }))
+                    }, null, 2)
+                }
+            ]
+        };
+    }
+    async handleGetInvestigationDetails(args) {
+        const validatedArgs = GetInvestigationDetailsArgsSchema.parse(args);
+        const investigation = await this.alienVaultService.getInvestigationDetails(validatedArgs.investigation_id);
+        if (!investigation) {
+            return {
+                content: [
+                    {
+                        type: 'text',
+                        text: `No investigation found with ID: ${validatedArgs.investigation_id}`
+                    }
+                ]
+            };
+        }
+        return {
+            content: [
+                {
+                    type: 'text',
+                    text: JSON.stringify(investigation, null, 2)
+                }
+            ]
+        };
+    }
+    async handleCreateInvestigation(args) {
+        const validatedArgs = CreateInvestigationArgsSchema.parse(args);
+        const investigation = await this.alienVaultService.createInvestigation(validatedArgs.account_name, {
+            name: validatedArgs.name,
+            description: validatedArgs.description,
+            priority: validatedArgs.priority,
+            assignee: validatedArgs.assignee,
+            tags: validatedArgs.tags,
+            alarm_ids: validatedArgs.alarm_ids,
+            event_ids: validatedArgs.event_ids
+        });
+        return {
+            content: [
+                {
+                    type: 'text',
+                    text: JSON.stringify({
+                        message: 'Investigation created successfully',
+                        investigation: {
+                            uuid: investigation.uuid,
+                            name: investigation.name,
+                            description: investigation.description,
+                            status: investigation.status,
+                            priority: investigation.priority,
+                            assignee: investigation.assignee,
+                            created_by: investigation.created_by,
+                            created_at: investigation.created_at,
+                            tags: investigation.tags
+                        }
+                    }, null, 2)
+                }
+            ]
+        };
+    }
+    async handleUpdateInvestigation(args) {
+        const validatedArgs = UpdateInvestigationArgsSchema.parse(args);
+        const investigation = await this.alienVaultService.updateInvestigation(validatedArgs.investigation_id, {
+            name: validatedArgs.name,
+            description: validatedArgs.description,
+            status: validatedArgs.status,
+            priority: validatedArgs.priority,
+            assignee: validatedArgs.assignee,
+            tags: validatedArgs.tags
+        });
+        return {
+            content: [
+                {
+                    type: 'text',
+                    text: JSON.stringify({
+                        message: 'Investigation updated successfully',
+                        investigation: {
+                            uuid: investigation.uuid,
+                            name: investigation.name,
+                            description: investigation.description,
+                            status: investigation.status,
+                            priority: investigation.priority,
+                            assignee: investigation.assignee,
+                            updated_at: investigation.updated_at,
+                            tags: investigation.tags
+                        }
+                    }, null, 2)
+                }
+            ]
+        };
+    }
+    async handleAddInvestigationNote(args) {
+        const validatedArgs = AddInvestigationNoteArgsSchema.parse(args);
+        const investigation = await this.alienVaultService.addInvestigationNote(validatedArgs.investigation_id, validatedArgs.content);
+        return {
+            content: [
+                {
+                    type: 'text',
+                    text: JSON.stringify({
+                        message: 'Note added to investigation successfully',
+                        investigation: {
+                            uuid: investigation.uuid,
+                            name: investigation.name,
+                            notes: investigation.notes
+                        }
+                    }, null, 2)
+                }
+            ]
+        };
+    }
+    async handleDeleteInvestigation(args) {
+        const validatedArgs = DeleteInvestigationArgsSchema.parse(args);
+        const success = await this.alienVaultService.deleteInvestigation(validatedArgs.investigation_id);
+        if (success) {
+            return {
+                content: [
+                    {
+                        type: 'text',
+                        text: JSON.stringify({
+                            message: 'Investigation deleted successfully',
+                            investigation_id: validatedArgs.investigation_id
+                        }, null, 2)
+                    }
+                ]
+            };
+        }
+        else {
+            return {
+                content: [
+                    {
+                        type: 'text',
+                        text: JSON.stringify({
+                            message: 'Failed to delete investigation',
+                            investigation_id: validatedArgs.investigation_id
+                        }, null, 2)
+                    }
+                ],
+                isError: true
+            };
+        }
     }
 }
 //# sourceMappingURL=tools.js.map

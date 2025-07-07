@@ -39,19 +39,64 @@ A Model Context Protocol (MCP) server for integrating with AlienVault's USM Anyw
    - Parameters:
      - `event_id`: Unique identifier of the event
 
+### Investigation Management Tools
+
+5. **get_investigations** - Retrieve security investigations with filtering options
+   - Parameters:
+     - `account_name`: The account name (required)
+     - `page`: Page number for pagination
+     - `size`: Number of results per page
+     - `status`: Filter by investigation status (open, closed, in_progress, resolved)
+     - `priority`: Filter by priority (low, medium, high, critical)
+     - `assignee`: Filter by assignee username
+
+6. **get_investigation_details** - Get detailed information about a specific investigation
+   - Parameters:
+     - `investigation_id`: Unique identifier of the investigation
+
+7. **create_investigation** - Create a new security investigation
+   - Parameters:
+     - `account_name`: The account name (required)
+     - `name`: Investigation name (required)
+     - `description`: Investigation description
+     - `priority`: Investigation priority (low, medium, high, critical)
+     - `assignee`: Username to assign the investigation to
+     - `tags`: Array of tags for the investigation
+     - `alarm_ids`: Array of alarm UUIDs to include
+     - `event_ids`: Array of event UUIDs to include
+
+8. **update_investigation** - Update an existing investigation
+   - Parameters:
+     - `investigation_id`: Unique identifier of the investigation
+     - `name`: New investigation name
+     - `description`: New investigation description
+     - `status`: New investigation status
+     - `priority`: New investigation priority
+     - `assignee`: New assignee username
+     - `tags`: New tags array
+
+9. **add_investigation_note** - Add a note to an investigation
+   - Parameters:
+     - `investigation_id`: Unique identifier of the investigation
+     - `content`: Note content
+
+10. **delete_investigation** - Delete an investigation
+    - Parameters:
+      - `investigation_id`: Unique identifier of the investigation
+
 ### Legacy OTX API Tools
 
-5. **search_pulses** - Search threat intelligence pulses
+11. **search_pulses** - Search threat intelligence pulses
    - Parameters:
      - `query`: Search query string
      - `limit`: Maximum number of results
 
-6. **get_indicator** - Get indicator information (IP, domain, hash)
+12. **get_indicator** - Get indicator information (IP, domain, hash)
    - Parameters:
      - `indicator_type`: Type of indicator
      - `indicator`: Indicator value
 
-7. **get_pulse** - Get detailed pulse information
+13. **get_pulse** - Get detailed pulse information
    - Parameters:
      - `pulse_id`: Unique identifier of the pulse
 

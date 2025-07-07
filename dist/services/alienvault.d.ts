@@ -1,4 +1,4 @@
-import { Alarm, Event, AlarmsResponse, EventsResponse, Pulse, Indicator, DomainInfo, IPInfo } from '../types/index.js';
+import { Alarm, Event, AlarmsResponse, EventsResponse, Investigation, InvestigationsResponse, CreateInvestigation, UpdateInvestigation, Pulse, Indicator, DomainInfo, IPInfo } from '../types/index.js';
 export declare class AlienVaultService {
     private client;
     private clientId;
@@ -37,6 +37,38 @@ export declare class AlienVaultService {
      * Get event details by ID
      */
     getEventDetails(eventId: string): Promise<Event | null>;
+    /**
+     * Get investigations from USM Anywhere
+     */
+    getInvestigations(accountName: string, page?: number, size?: number, sort?: string, status?: 'open' | 'closed' | 'in_progress' | 'resolved', priority?: 'low' | 'medium' | 'high' | 'critical', assignee?: string, createdAfter?: number, createdBefore?: number): Promise<InvestigationsResponse>;
+    /**
+     * Get investigation details by ID
+     */
+    getInvestigationDetails(investigationId: string): Promise<Investigation | null>;
+    /**
+     * Create a new investigation
+     */
+    createInvestigation(accountName: string, investigationData: CreateInvestigation): Promise<Investigation>;
+    /**
+     * Update an existing investigation
+     */
+    updateInvestigation(investigationId: string, updateData: UpdateInvestigation): Promise<Investigation>;
+    /**
+     * Delete an investigation
+     */
+    deleteInvestigation(investigationId: string): Promise<boolean>;
+    /**
+     * Add a note to an investigation
+     */
+    addInvestigationNote(investigationId: string, content: string): Promise<Investigation>;
+    /**
+     * Add alarms to an investigation
+     */
+    addAlarmsToInvestigation(investigationId: string, alarmIds: string[]): Promise<Investigation>;
+    /**
+     * Add events to an investigation
+     */
+    addEventsToInvestigation(investigationId: string, eventIds: string[]): Promise<Investigation>;
     /**
      * Initialize OTX client with API key (for legacy support)
      */

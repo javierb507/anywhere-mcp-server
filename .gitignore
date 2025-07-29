@@ -59,4 +59,7 @@ test-*.ts
 *.test.ts
 
 # Backup files
-*.backup 
+*.backup
+
+# Sensitive API Examples
+.APIExamples/

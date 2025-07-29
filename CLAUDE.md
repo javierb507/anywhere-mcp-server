@@ -190,3 +190,12 @@ For USM Anywhere API calls, you must provide an account name. Ask your AlienVaul
 - Use environment variables for sensitive configuration
 - Monitor API usage and access logs
 - Regularly rotate API keys and client credentials
+
+## Standard Workflow
+1. First think through the problem, read the codebase for relevant files, write a plan to work-logs/todo.md
+2. The plan should have a list of todo items that you can checkoff as you complete them.
+3. before you begin working, check in with me and I will verify the plan.
+4. Once you begin working on the todo items, mark them as complete as you go.
+5. Please exlpain every step of the way just to give me a high level explanation of what changes you make.
+6. Make every task and code changes you do as simple as possible. We want to avoid making and massive or complex changes. Every cahnge should imapct as little code as possible. Everything is about simplicity.
+7. Finally, add a review section to the todo.md file with a summary of the changes you made and any other relevant information.

@@ -19,6 +19,12 @@ import {
   InvestigationsResponseSchema,
   CreateInvestigationSchema,
   UpdateInvestigationSchema,
+  // Advanced Query types
+  AdvancedQueryRequest,
+  AdvancedQueryResponse,
+  AdvancedQueryResponseSchema,
+  AdvancedQueryPerformance,
+  QueryValidationResponse,
   // Legacy OTX types
   Pulse, 
   Indicator, 
@@ -318,6 +324,17 @@ export class AlienVaultService {
       return InvestigationsResponseSchema.parse(data);
     } catch (error) {
       console.error('Error getting investigations:', error);
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          throw new Error('Investigations endpoint not found. This feature may not be available in your USM Anywhere instance.');
+        }
+        if (error.response?.status === 403) {
+          throw new Error('Access denied. Ensure your API client has permission to access investigations.');
+        }
+        if (error.response?.status === 400) {
+          throw new Error(`Invalid request parameters: ${error.response?.data?.message || 'Check account name and filters'}`);
+        }
+      }
       throw new Error(`Failed to get investigations: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
@@ -335,8 +352,13 @@ export class AlienVaultService {
       return InvestigationSchema.parse(data);
     } catch (error) {
       console.error('Error getting investigation details:', error);
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
-        return null;
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          return null; // Investigation not found is a valid case
+        }
+        if (error.response?.status === 403) {
+          throw new Error('Access denied. You may not have permission to view this investigation.');
+        }
       }
       throw new Error(`Failed to get investigation details: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
@@ -367,6 +389,21 @@ export class AlienVaultService {
       return InvestigationSchema.parse(data);
     } catch (error) {
       console.error('Error creating investigation:', error);
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          throw new Error('Investigations endpoint not found. This feature may not be available in your USM Anywhere instance.');
+        }
+        if (error.response?.status === 403) {
+          throw new Error('Access denied. Ensure your API client has permission to create investigations.');
+        }
+        if (error.response?.status === 400) {
+          const message = error.response?.data?.message || error.response?.data?.error || 'Invalid investigation data';
+          throw new Error(`Failed to create investigation: ${message}`);
+        }
+        if (error.response?.status === 409) {
+          throw new Error('Investigation with this name may already exist.');
+        }
+      }
       throw new Error(`Failed to create investigation: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
@@ -395,8 +432,20 @@ export class AlienVaultService {
       return InvestigationSchema.parse(data);
     } catch (error) {
       console.error('Error updating investigation:', error);
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
-        throw new Error('Investigation not found');
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          throw new Error('Investigation not found. It may have been deleted.');
+        }
+        if (error.response?.status === 403) {
+          throw new Error('Access denied. You may not have permission to update this investigation.');
+        }
+        if (error.response?.status === 400) {
+          const message = error.response?.data?.message || 'Invalid update data';
+          throw new Error(`Failed to update investigation: ${message}`);
+        }
+        if (error.response?.status === 409) {
+          throw new Error('Investigation status transition not allowed. Check current status and workflow rules.');
+        }
       }
       throw new Error(`Failed to update investigation: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
@@ -415,8 +464,16 @@ export class AlienVaultService {
       return true;
     } catch (error) {
       console.error('Error deleting investigation:', error);
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
-        throw new Error('Investigation not found');
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          throw new Error('Investigation not found. It may have already been deleted.');
+        }
+        if (error.response?.status === 403) {
+          throw new Error('Access denied. You may not have permission to delete this investigation.');
+        }
+        if (error.response?.status === 409) {
+          throw new Error('Investigation cannot be deleted. It may be locked or have active dependencies.');
+        }
       }
       throw new Error(`Failed to delete investigation: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
@@ -448,8 +505,16 @@ export class AlienVaultService {
       return InvestigationSchema.parse(data);
     } catch (error) {
       console.error('Error adding investigation note:', error);
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
-        throw new Error('Investigation not found');
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          throw new Error('Investigation not found. It may have been deleted.');
+        }
+        if (error.response?.status === 403) {
+          throw new Error('Access denied. You may not have permission to add notes to this investigation.');
+        }
+        if (error.response?.status === 400) {
+          throw new Error('Invalid note content. Notes must contain meaningful text.');
+        }
       }
       throw new Error(`Failed to add investigation note: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
@@ -763,6 +828,341 @@ export class AlienVaultService {
     } else {
       return 'hostname';
     }
+  }
+
+  /**
+   * Execute advanced query (SQL or PPL) against USM Anywhere
+   */
+  async executeAdvancedQuery(params: {
+    tenantId: string;
+    queryString: string;
+    queryLanguage: 'SQL' | 'PPL';
+    timeRangeStart?: number;
+    timeRangeEnd?: number;
+    page?: number;
+    pageSize?: number;
+    includePerformance?: boolean;
+  }): Promise<AdvancedQueryResponse & { performance?: AdvancedQueryPerformance }> {
+    try {
+      // Validate required parameters
+      if (!params.tenantId?.trim()) {
+        throw new Error('Tenant ID is required');
+      }
+      if (!params.queryString?.trim()) {
+        throw new Error('Query string is required');
+      }
+
+      // Determine the correct advanced query endpoint
+      // Based on the AdvSQL.raw example, we need to use a different endpoint
+      const region = this.subdomain.includes('us-east-1') ? 'us-east-1' : 'us-east-1'; // Default to us-east-1
+      const advancedQueryURL = `https://advanced-query.${region}.prod.alienvault.cloud/advanced-query/search`;
+
+      const startTime = Date.now();
+      
+      await this.ensureAuthenticated();
+
+      // Default time ranges if not provided (last 24 hours)
+      const now = Date.now();
+      const oneDayAgo = now - (24 * 60 * 60 * 1000);
+      
+      const requestBody: AdvancedQueryRequest = {
+        tenant_id: params.tenantId,
+        query_string: params.queryString.trim(),
+        query_language: params.queryLanguage,
+        time_range_start: params.timeRangeStart || oneDayAgo,
+        time_range_end: params.timeRangeEnd || now,
+        page: params.page || 1,
+        page_size: params.pageSize || 20,
+      };
+
+      const config = {
+        method: 'POST',
+        url: advancedQueryURL,
+        headers: {
+          'Authorization': `Bearer ${this.accessToken}`,
+          'Content-Type': 'application/json',
+          'X-ATT-TENANT-URI': `/usma:${params.tenantId}`,
+        },
+        data: requestBody,
+      };
+
+      console.error(`Executing ${params.queryLanguage} query: ${params.queryString.substring(0, 100)}...`);
+      
+      const response = await this.client.request(config);
+      const endTime = Date.now();
+      
+      // Log raw response for debugging
+      console.error('Raw API response:', JSON.stringify(response.data, null, 2));
+      
+      // Handle different response structures
+      let queryResult;
+      try {
+        // Try to parse as expected response structure
+        queryResult = AdvancedQueryResponseSchema.parse(response.data);
+      } catch (parseError) {
+        // If parsing fails, check if it's an error response
+        if (response.data && typeof response.data === 'object') {
+          if (response.data.error || response.data.message) {
+            throw new Error(`API Error: ${response.data.error || response.data.message}`);
+          }
+          // If response has different structure, create compatible response
+          queryResult = {
+            schema: response.data.schema || [],
+            total: response.data.total || 0,
+            datarows: response.data.datarows || response.data.rows || [],
+            size: response.data.size || response.data.count || 0,
+            error: response.data.error || {},
+            status: response.data.status || response.status || 200,
+            results_id: response.data.results_id || response.data.id || 'unknown'
+          };
+        } else {
+          throw new Error(`Invalid response format: ${JSON.stringify(response.data)}`);
+        }
+      }
+      
+      // Add performance metrics if requested
+      if (params.includePerformance) {
+        const performance: AdvancedQueryPerformance = {
+          execution_time_ms: endTime - startTime,
+          rows_returned: queryResult.size,
+          query_complexity: this.assessQueryComplexity(params.queryString),
+        };
+        
+        return { ...queryResult, performance };
+      }
+
+      console.error(`✓ Query executed successfully: ${queryResult.total} total results, ${queryResult.size} returned`);
+      return queryResult;
+    } catch (error) {
+      console.error('Error executing advanced query:', error);
+      if (error instanceof Error) {
+        // Check for common error patterns
+        if (error.message.includes('401')) {
+          throw new Error('Authentication failed - please check your credentials and tenant ID');
+        } else if (error.message.includes('403')) {
+          throw new Error('Access denied - insufficient permissions for advanced queries');
+        } else if (error.message.includes('400')) {
+          throw new Error(`Query syntax error: ${error.message}`);
+        } else if (error.message.includes('429')) {
+          throw new Error('Rate limit exceeded - please wait before making more queries');
+        }
+      }
+      throw new Error(`Failed to execute advanced query: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Validate query syntax without executing it
+   */
+  async validateQuerySyntax(queryString: string, queryLanguage: 'SQL' | 'PPL'): Promise<QueryValidationResponse> {
+    try {
+      // Basic syntax validation
+      const errors: Array<{
+        line?: number;
+        column?: number;
+        message: string;
+        type: 'syntax' | 'semantic' | 'security' | 'performance';
+      }> = [];
+      
+      const warnings: Array<{
+        line?: number;
+        column?: number;
+        message: string;
+        type: 'performance' | 'best_practice' | 'security';
+      }> = [];
+
+      const trimmedQuery = queryString.trim();
+      
+      if (!trimmedQuery) {
+        errors.push({
+          message: 'Query string cannot be empty',
+          type: 'syntax'
+        });
+      }
+
+      // Language-specific validation
+      if (queryLanguage === 'SQL') {
+        this.validateSQLQuery(trimmedQuery, errors, warnings);
+      } else if (queryLanguage === 'PPL') {
+        this.validatePPLQuery(trimmedQuery, errors, warnings);
+      }
+
+      const isValid = errors.length === 0;
+      const complexity = this.assessQueryComplexity(trimmedQuery);
+
+      return {
+        is_valid: isValid,
+        errors,
+        warnings,
+        estimated_complexity: complexity,
+        suggested_optimizations: this.getSuggestedOptimizations(trimmedQuery, queryLanguage),
+      };
+    } catch (error) {
+      console.error('Error validating query syntax:', error);
+      return {
+        is_valid: false,
+        errors: [{
+          message: `Validation error: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          type: 'syntax'
+        }],
+        warnings: [],
+      };
+    }
+  }
+
+  /**
+   * Get tenant ID from subdomain (helper method)
+   */
+  getTenantIdFromSubdomain(): string {
+    // This would normally be extracted from the user's authentication or configuration
+    // For now, we'll need to get it from the environment or configuration
+    // The tenant ID format is typically a UUID
+    const tenantUri = process.env.ALIENVAULT_TENANT_URI || process.env.TENANT_ID;
+    if (tenantUri) {
+      // Extract UUID from tenant URI like "/usma:3f4969b6-5e20-4704-af4e-8977ffe110a7"
+      const match = tenantUri.match(/([a-f0-9-]{36})/i);
+      if (match) {
+        return match[1];
+      }
+    }
+    throw new Error('Tenant ID not found - please set ALIENVAULT_TENANT_URI or TENANT_ID environment variable');
+  }
+
+  /**
+   * Assess query complexity
+   */
+  private assessQueryComplexity(queryString: string): 'low' | 'medium' | 'high' {
+    const query = queryString.toLowerCase();
+    let complexityScore = 0;
+
+    // Check for complexity indicators
+    if (query.includes('join')) complexityScore += 2;
+    if (query.includes('subquery') || query.includes('select') && query.split('select').length > 2) complexityScore += 3;
+    if (query.includes('group by')) complexityScore += 1;
+    if (query.includes('having')) complexityScore += 1;
+    if (query.includes('order by')) complexityScore += 1;
+    if (query.includes('union')) complexityScore += 2;
+    if (query.includes('case when')) complexityScore += 1;
+    if (query.includes('*')) complexityScore += 1;
+    if (query.length > 500) complexityScore += 1;
+    if (query.length > 1000) complexityScore += 2;
+
+    if (complexityScore <= 2) return 'low';
+    if (complexityScore <= 5) return 'medium';
+    return 'high';
+  }
+
+  /**
+   * Validate SQL query syntax
+   */
+  private validateSQLQuery(query: string, errors: any[], warnings: any[]): void {
+    const lowerQuery = query.toLowerCase().trim();
+    
+    // Basic SQL syntax checks
+    if (!lowerQuery.startsWith('select')) {
+      errors.push({
+        message: 'SQL queries must start with SELECT',
+        type: 'syntax'
+      });
+    }
+
+    if (!lowerQuery.includes('from')) {
+      errors.push({
+        message: 'SQL queries must include a FROM clause',
+        type: 'syntax'
+      });
+    }
+
+    // Security checks
+    if (lowerQuery.includes('drop') || lowerQuery.includes('delete') || lowerQuery.includes('truncate')) {
+      errors.push({
+        message: 'DDL/DML operations are not allowed in queries',
+        type: 'security'
+      });
+    }
+
+    // Performance warnings
+    if (lowerQuery.includes('select *')) {
+      warnings.push({
+        message: 'Using SELECT * may impact performance - specify columns explicitly',
+        type: 'performance'
+      });
+    }
+
+    if (!lowerQuery.includes('limit') && !lowerQuery.includes('top')) {
+      warnings.push({
+        message: 'Consider adding LIMIT clause to prevent large result sets',
+        type: 'performance'
+      });
+    }
+  }
+
+  /**
+   * Validate PPL query syntax
+   */
+  private validatePPLQuery(query: string, errors: any[], warnings: any[]): void {
+    const lowerQuery = query.toLowerCase().trim();
+    
+    // Basic PPL syntax checks
+    if (!lowerQuery.startsWith('search')) {
+      errors.push({
+        message: 'PPL queries must start with search command',
+        type: 'syntax'
+      });
+    }
+
+    if (!lowerQuery.includes('source=')) {
+      errors.push({
+        message: 'PPL queries must include a source parameter',
+        type: 'syntax'
+      });
+    }
+
+    // Check for proper pipe usage
+    const pipes = query.split('|');
+    if (pipes.length > 1) {
+      for (let i = 1; i < pipes.length; i++) {
+        const command = pipes[i].trim().toLowerCase();
+        if (!command) {
+          errors.push({
+            message: `Empty pipe command at position ${i}`,
+            type: 'syntax'
+          });
+        }
+      }
+    }
+  }
+
+  /**
+   * Get suggested optimizations for queries
+   */
+  private getSuggestedOptimizations(query: string, language: 'SQL' | 'PPL'): string[] {
+    const suggestions: string[] = [];
+    const lowerQuery = query.toLowerCase();
+
+    if (language === 'SQL') {
+      if (lowerQuery.includes('select *')) {
+        suggestions.push('Replace SELECT * with specific column names to reduce data transfer');
+      }
+      if (!lowerQuery.includes('limit') && !lowerQuery.includes('top')) {
+        suggestions.push('Add LIMIT clause to control result set size');
+      }
+      if (lowerQuery.includes('like \'%') && lowerQuery.includes('%\'')) {
+        suggestions.push('Avoid leading wildcards in LIKE patterns for better performance');
+      }
+      if (lowerQuery.includes('order by') && !lowerQuery.includes('limit')) {
+        suggestions.push('ORDER BY without LIMIT can be expensive - consider adding LIMIT');
+      }
+    } else if (language === 'PPL') {
+      if (!lowerQuery.includes('head') && !lowerQuery.includes('tail')) {
+        suggestions.push('Consider using head or tail commands to limit result size');
+      }
+      if (lowerQuery.includes('search source=*')) {
+        suggestions.push('Specify exact source indexes instead of using wildcards');
+      }
+    }
+
+    return suggestions;
   }
 
   /**

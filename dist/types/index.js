@@ -473,4 +473,72 @@ export const AddInvestigationNoteArgsSchema = z.object({
 export const DeleteInvestigationArgsSchema = z.object({
     investigation_id: z.string().describe("The UUID of the investigation to delete"),
 });
+// Advanced Query Types
+export const AdvancedQueryRequestSchema = z.object({
+    tenant_id: z.string().describe("The tenant ID for the query"),
+    query_string: z.string().min(1).describe("The SQL or PPL query string to execute"),
+    query_language: z.enum(['SQL', 'PPL']).describe("Query language - SQL or PPL (Piped Processing Language)"),
+    time_range_start: z.number().optional().describe("Start time for query in milliseconds since epoch"),
+    time_range_end: z.number().optional().describe("End time for query in milliseconds since epoch"),
+    page: z.number().min(1).default(1).describe("Page number for pagination"),
+    page_size: z.number().min(1).max(1000).default(20).describe("Number of results per page"),
+});
+export const AdvancedQuerySchemaColumnSchema = z.object({
+    name: z.string().describe("Column name from the query result"),
+    type: z.string().describe("Data type of the column (keyword, text, number, etc.)"),
+});
+export const AdvancedQueryResponseSchema = z.object({
+    schema: z.array(AdvancedQuerySchemaColumnSchema).describe("Schema definition for the query results"),
+    total: z.number().describe("Total number of matching records"),
+    datarows: z.array(z.array(z.any())).describe("Array of result rows, each row is an array of values"),
+    size: z.number().describe("Number of rows returned in this response"),
+    error: z.record(z.any()).optional().describe("Error information if the query failed"),
+    status: z.number().describe("HTTP status code of the query execution"),
+    results_id: z.string().describe("Unique identifier for this query result set"),
+});
+export const AdvancedQueryPerformanceSchema = z.object({
+    execution_time_ms: z.number().describe("Query execution time in milliseconds"),
+    rows_examined: z.number().optional().describe("Number of rows examined during query execution"),
+    rows_returned: z.number().describe("Number of rows returned by the query"),
+    memory_usage_mb: z.number().optional().describe("Memory usage in megabytes"),
+    query_complexity: z.enum(['low', 'medium', 'high']).optional().describe("Assessed complexity of the query"),
+});
+// MCP Tool Arguments for Advanced Query
+export const ExecuteAdvancedQueryArgsSchema = z.object({
+    account_name: z.string().describe("The account name for the query"),
+    query_string: z.string().min(1).describe("The SQL or PPL query string to execute"),
+    query_language: z.enum(['SQL', 'PPL']).default('SQL').describe("Query language - SQL or PPL"),
+    time_range_start: z.union([z.string(), z.number()]).optional().describe("Start time - ISO string, relative time (e.g., '24h'), or milliseconds"),
+    time_range_end: z.union([z.string(), z.number()]).optional().describe("End time - ISO string, relative time (e.g., '1h'), or milliseconds"),
+    page: z.number().min(1).default(1).describe("Page number for pagination"),
+    page_size: z.number().min(1).max(1000).default(20).describe("Number of results per page"),
+    include_performance: z.boolean().default(false).describe("Include performance metrics in response"),
+});
+export const ValidateQuerySyntaxArgsSchema = z.object({
+    query_string: z.string().min(1).describe("The SQL or PPL query string to validate"),
+    query_language: z.enum(['SQL', 'PPL']).default('SQL').describe("Query language - SQL or PPL"),
+});
+export const GetQueryExamplesArgsSchema = z.object({
+    category: z.enum(['security', 'performance', 'compliance', 'investigation', 'basic']).optional().describe("Category of query examples to retrieve"),
+    query_language: z.enum(['SQL', 'PPL', 'both']).default('both').describe("Language preference for examples"),
+    difficulty: z.enum(['beginner', 'intermediate', 'advanced']).optional().describe("Difficulty level of examples"),
+});
+// Query Validation Response
+export const QueryValidationResponseSchema = z.object({
+    is_valid: z.boolean().describe("Whether the query syntax is valid"),
+    errors: z.array(z.object({
+        line: z.number().optional(),
+        column: z.number().optional(),
+        message: z.string(),
+        type: z.enum(['syntax', 'semantic', 'security', 'performance']),
+    })).describe("Array of validation errors if any"),
+    warnings: z.array(z.object({
+        line: z.number().optional(),
+        column: z.number().optional(),
+        message: z.string(),
+        type: z.enum(['performance', 'best_practice', 'security']),
+    })).describe("Array of validation warnings"),
+    estimated_complexity: z.enum(['low', 'medium', 'high']).optional().describe("Estimated query complexity"),
+    suggested_optimizations: z.array(z.string()).optional().describe("Suggested query optimizations"),
+});
 //# sourceMappingURL=index.js.map

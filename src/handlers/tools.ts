@@ -23,6 +23,13 @@ import {
   UpdateInvestigationArgs,
   AddInvestigationNoteArgs,
   DeleteInvestigationArgs,
+  // Advanced Query API args
+  ExecuteAdvancedQueryArgsSchema,
+  ValidateQuerySyntaxArgsSchema,
+  GetQueryExamplesArgsSchema,
+  ExecuteAdvancedQueryArgs,
+  ValidateQuerySyntaxArgs,
+  GetQueryExamplesArgs,
   // Legacy OTX API args
   SearchPulsesArgsSchema, 
   GetIndicatorArgsSchema, 
@@ -436,6 +443,103 @@ export class ToolHandlers {
             },
             required: ['pulse_id']
           }
+        },
+        // Advanced Query API tools
+        {
+          name: 'execute_advanced_query',
+          description: 'Execute advanced SQL or PPL queries against USM Anywhere data',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              account_name: {
+                type: 'string',
+                description: 'The account name for the query (required)'
+              },
+              query_string: {
+                type: 'string',
+                description: 'The SQL or PPL query string to execute'
+              },
+              query_language: {
+                type: 'string',
+                description: 'Query language - SQL or PPL',
+                enum: ['SQL', 'PPL'],
+                default: 'SQL'
+              },
+              time_range_start: {
+                type: ['string', 'number'],
+                description: 'Start time - ISO string, relative time (e.g., "24h"), or milliseconds'
+              },
+              time_range_end: {
+                type: ['string', 'number'],
+                description: 'End time - ISO string, relative time (e.g., "1h"), or milliseconds'
+              },
+              page: {
+                type: 'number',
+                description: 'Page number for pagination',
+                minimum: 1,
+                default: 1
+              },
+              page_size: {
+                type: 'number',
+                description: 'Number of results per page',
+                minimum: 1,
+                maximum: 1000,
+                default: 20
+              },
+              include_performance: {
+                type: 'boolean',
+                description: 'Include performance metrics in response',
+                default: false
+              }
+            },
+            required: ['account_name', 'query_string']
+          }
+        },
+        {
+          name: 'validate_query_syntax',
+          description: 'Validate SQL or PPL query syntax without executing the query',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              query_string: {
+                type: 'string',
+                description: 'The SQL or PPL query string to validate'
+              },
+              query_language: {
+                type: 'string',
+                description: 'Query language - SQL or PPL',
+                enum: ['SQL', 'PPL'],
+                default: 'SQL'
+              }
+            },
+            required: ['query_string']
+          }
+        },
+        {
+          name: 'get_query_examples',
+          description: 'Get example queries for different categories and use cases',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              category: {
+                type: 'string',
+                description: 'Category of query examples to retrieve',
+                enum: ['security', 'performance', 'compliance', 'investigation', 'basic']
+              },
+              query_language: {
+                type: 'string',
+                description: 'Language preference for examples',
+                enum: ['SQL', 'PPL', 'both'],
+                default: 'both'
+              },
+              difficulty: {
+                type: 'string',
+                description: 'Difficulty level of examples',
+                enum: ['beginner', 'intermediate', 'advanced']
+              }
+            },
+            required: []
+          }
         }
       ]
     };
@@ -490,6 +594,16 @@ export class ToolHandlers {
         
         case 'get_pulse':
           return await this.handleGetPulse(args);
+        
+        // Advanced Query API tools
+        case 'execute_advanced_query':
+          return await this.handleExecuteAdvancedQuery(args);
+        
+        case 'validate_query_syntax':
+          return await this.handleValidateQuerySyntax(args);
+        
+        case 'get_query_examples':
+          return await this.handleGetQueryExamples(args);
         
         default:
           throw new Error(`Unknown tool: ${name}`);
@@ -954,5 +1068,243 @@ export class ToolHandlers {
         isError: true
       };
     }
+  }
+
+  // Advanced Query API handlers
+
+  private async handleExecuteAdvancedQuery(args: any) {
+    const validatedArgs = ExecuteAdvancedQueryArgsSchema.parse(args);
+    
+    // Convert time range parameters if needed
+    const timeRangeStart = validatedArgs.time_range_start 
+      ? this.parseTimeRange(validatedArgs.time_range_start)
+      : undefined;
+    const timeRangeEnd = validatedArgs.time_range_end 
+      ? this.parseTimeRange(validatedArgs.time_range_end)
+      : undefined;
+    
+    // Get tenant ID for the account
+    const tenantId = this.alienVaultService.getTenantIdFromSubdomain();
+    
+    const result = await this.alienVaultService.executeAdvancedQuery({
+      tenantId,
+      queryString: validatedArgs.query_string,
+      queryLanguage: validatedArgs.query_language,
+      timeRangeStart,
+      timeRangeEnd,
+      page: validatedArgs.page,
+      pageSize: validatedArgs.page_size,
+      includePerformance: validatedArgs.include_performance
+    });
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            account_name: validatedArgs.account_name,
+            query_language: validatedArgs.query_language,
+            query_string: validatedArgs.query_string,
+            schema: result.schema,
+            total_results: result.total,
+            returned_results: result.size,
+            page: validatedArgs.page,
+            page_size: validatedArgs.page_size,
+            data: result.datarows.map((row, index) => {
+              const rowObject: any = {};
+              result.schema.forEach((column, columnIndex) => {
+                rowObject[column.name] = row[columnIndex];
+              });
+              return rowObject;
+            }),
+            results_id: result.results_id,
+            performance: 'performance' in result ? result.performance : undefined
+          }, null, 2)
+        }
+      ]
+    };
+  }
+
+  private async handleValidateQuerySyntax(args: any) {
+    const validatedArgs = ValidateQuerySyntaxArgsSchema.parse(args);
+    
+    const validation = await this.alienVaultService.validateQuerySyntax(
+      validatedArgs.query_string,
+      validatedArgs.query_language
+    );
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            query_string: validatedArgs.query_string,
+            query_language: validatedArgs.query_language,
+            is_valid: validation.is_valid,
+            errors: validation.errors,
+            warnings: validation.warnings,
+            estimated_complexity: validation.estimated_complexity,
+            suggested_optimizations: validation.suggested_optimizations
+          }, null, 2)
+        }
+      ]
+    };
+  }
+
+  private async handleGetQueryExamples(args: any) {
+    const validatedArgs = GetQueryExamplesArgsSchema.parse(args);
+    
+    // This will return pre-built query examples from our documentation
+    const examples = this.getQueryExamplesByCategory(
+      validatedArgs.category,
+      validatedArgs.query_language,
+      validatedArgs.difficulty
+    );
+    
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            category: validatedArgs.category || 'all',
+            query_language: validatedArgs.query_language,
+            difficulty: validatedArgs.difficulty || 'all',
+            examples
+          }, null, 2)
+        }
+      ]
+    };
+  }
+
+  // Helper methods for advanced query functionality
+
+  private parseTimeRange(timeValue: string | number): number {
+    if (typeof timeValue === 'number') {
+      return timeValue;
+    }
+    
+    const timeString = timeValue.toString();
+    
+    // Check if it's an ISO date string
+    if (timeString.includes('T') || timeString.includes('-')) {
+      const date = new Date(timeString);
+      if (!isNaN(date.getTime())) {
+        return date.getTime();
+      }
+    }
+    
+    // Check if it's a relative time (e.g., "24h", "7d", "1w")
+    const relativeTimeMatch = timeString.match(/^(\d+)([hdwmy])$/);
+    if (relativeTimeMatch) {
+      const value = parseInt(relativeTimeMatch[1]);
+      const unit = relativeTimeMatch[2];
+      const now = Date.now();
+      
+      switch (unit) {
+        case 'h': return now - (value * 60 * 60 * 1000);
+        case 'd': return now - (value * 24 * 60 * 60 * 1000);
+        case 'w': return now - (value * 7 * 24 * 60 * 60 * 1000);
+        case 'm': return now - (value * 30 * 24 * 60 * 60 * 1000);
+        case 'y': return now - (value * 365 * 24 * 60 * 60 * 1000);
+      }
+    }
+    
+    // Try to parse as milliseconds
+    const numValue = parseInt(timeString);
+    if (!isNaN(numValue)) {
+      return numValue;
+    }
+    
+    throw new Error(`Invalid time format: ${timeValue}. Use ISO date, milliseconds, or relative format (e.g., "24h", "7d")`);
+  }
+
+  private getQueryExamplesByCategory(
+    category?: string,
+    language?: string,
+    difficulty?: string
+  ): Array<{
+    name: string;
+    description: string;
+    query: string;
+    language: 'SQL' | 'PPL';
+    category: string;
+    difficulty: string;
+    use_case: string;
+  }> {
+    // This is a sample set of query examples - in a real implementation,
+    // these would be loaded from the documentation files we'll create
+    const examples = [
+      {
+        name: 'Basic Security Event Query',
+        description: 'Find all security events from the last 24 hours',
+        query: 'SELECT message.event_name, message.source_address, message.timestamp FROM logs WHERE message.timestamp > NOW() - INTERVAL 24 HOUR LIMIT 100',
+        language: 'SQL' as const,
+        category: 'security',
+        difficulty: 'beginner',
+        use_case: 'Basic security monitoring'
+      },
+      {
+        name: 'Failed Login Analysis',
+        description: 'Detect potential brute force attacks by analyzing failed logins',
+        query: 'SELECT message.source_address, COUNT(*) as failed_attempts FROM logs WHERE UPPER(message.event_name) LIKE UPPER(\'%login%\') AND UPPER(message.event_name) LIKE UPPER(\'%fail%\') GROUP BY message.source_address HAVING COUNT(*) > 10 ORDER BY failed_attempts DESC',
+        language: 'SQL' as const,
+        category: 'security',
+        difficulty: 'intermediate',
+        use_case: 'Threat hunting - brute force detection'
+      },
+      {
+        name: 'Geographic Anomaly Detection',
+        description: 'Find login events from unusual countries',
+        query: 'SELECT message.event_name, message.source_address, message.source_country FROM logs WHERE message.source_country != \'US\' AND UPPER(message.event_name) LIKE UPPER(\'%login%\') LIMIT 50',
+        language: 'SQL' as const,
+        category: 'security',
+        difficulty: 'intermediate',
+        use_case: 'Geographic anomaly detection'
+      },
+      {
+        name: 'PPL Basic Log Analysis',
+        description: 'Basic PPL query for log analysis',
+        query: 'search source=logs | where message.event_name="failed_login" | stats count() by message.source_address | where count > 5 | sort - count',
+        language: 'PPL' as const,
+        category: 'security',
+        difficulty: 'beginner',
+        use_case: 'Failed login analysis with PPL'
+      },
+      {
+        name: 'High Priority Events',
+        description: 'Find all high priority security events',
+        query: 'SELECT message.event_name, message.source_address, message.destination_address, message.priority FROM logs WHERE message.priority = \'high\' ORDER BY message.timestamp DESC LIMIT 100',
+        language: 'SQL' as const,
+        category: 'basic',
+        difficulty: 'beginner',
+        use_case: 'Basic event filtering'
+      },
+      {
+        name: 'Compliance Audit Query',
+        description: 'Generate compliance report for access events',
+        query: 'SELECT DATE(message.timestamp) as date, message.event_name, message.source_username, message.destination_resource FROM logs WHERE message.event_type = \'access\' AND message.timestamp >= DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY date DESC',
+        language: 'SQL' as const,
+        category: 'compliance',
+        difficulty: 'intermediate',
+        use_case: 'Access compliance reporting'
+      }
+    ];
+
+    // Filter examples based on criteria
+    let filteredExamples = examples;
+    
+    if (category) {
+      filteredExamples = filteredExamples.filter(ex => ex.category === category);
+    }
+    
+    if (language && language !== 'both') {
+      filteredExamples = filteredExamples.filter(ex => ex.language === language);
+    }
+    
+    if (difficulty) {
+      filteredExamples = filteredExamples.filter(ex => ex.difficulty === difficulty);
+    }
+    
+    return filteredExamples;
   }
 } 

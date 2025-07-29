@@ -3102,4 +3102,226 @@ export type CreateInvestigationArgs = z.infer<typeof CreateInvestigationArgsSche
 export type UpdateInvestigationArgs = z.infer<typeof UpdateInvestigationArgsSchema>;
 export type AddInvestigationNoteArgs = z.infer<typeof AddInvestigationNoteArgsSchema>;
 export type DeleteInvestigationArgs = z.infer<typeof DeleteInvestigationArgsSchema>;
+export declare const AdvancedQueryRequestSchema: z.ZodObject<{
+    tenant_id: z.ZodString;
+    query_string: z.ZodString;
+    query_language: z.ZodEnum<["SQL", "PPL"]>;
+    time_range_start: z.ZodOptional<z.ZodNumber>;
+    time_range_end: z.ZodOptional<z.ZodNumber>;
+    page: z.ZodDefault<z.ZodNumber>;
+    page_size: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    page: number;
+    tenant_id: string;
+    query_string: string;
+    query_language: "SQL" | "PPL";
+    page_size: number;
+    time_range_start?: number | undefined;
+    time_range_end?: number | undefined;
+}, {
+    tenant_id: string;
+    query_string: string;
+    query_language: "SQL" | "PPL";
+    page?: number | undefined;
+    time_range_start?: number | undefined;
+    time_range_end?: number | undefined;
+    page_size?: number | undefined;
+}>;
+export declare const AdvancedQuerySchemaColumnSchema: z.ZodObject<{
+    name: z.ZodString;
+    type: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    type: string;
+    name: string;
+}, {
+    type: string;
+    name: string;
+}>;
+export declare const AdvancedQueryResponseSchema: z.ZodObject<{
+    schema: z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        type: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        type: string;
+        name: string;
+    }, {
+        type: string;
+        name: string;
+    }>, "many">;
+    total: z.ZodNumber;
+    datarows: z.ZodArray<z.ZodArray<z.ZodAny, "many">, "many">;
+    size: z.ZodNumber;
+    error: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodAny>>;
+    status: z.ZodNumber;
+    results_id: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    status: number;
+    size: number;
+    total: number;
+    schema: {
+        type: string;
+        name: string;
+    }[];
+    datarows: any[][];
+    results_id: string;
+    error?: Record<string, any> | undefined;
+}, {
+    status: number;
+    size: number;
+    total: number;
+    schema: {
+        type: string;
+        name: string;
+    }[];
+    datarows: any[][];
+    results_id: string;
+    error?: Record<string, any> | undefined;
+}>;
+export declare const AdvancedQueryPerformanceSchema: z.ZodObject<{
+    execution_time_ms: z.ZodNumber;
+    rows_examined: z.ZodOptional<z.ZodNumber>;
+    rows_returned: z.ZodNumber;
+    memory_usage_mb: z.ZodOptional<z.ZodNumber>;
+    query_complexity: z.ZodOptional<z.ZodEnum<["low", "medium", "high"]>>;
+}, "strip", z.ZodTypeAny, {
+    execution_time_ms: number;
+    rows_returned: number;
+    rows_examined?: number | undefined;
+    memory_usage_mb?: number | undefined;
+    query_complexity?: "low" | "medium" | "high" | undefined;
+}, {
+    execution_time_ms: number;
+    rows_returned: number;
+    rows_examined?: number | undefined;
+    memory_usage_mb?: number | undefined;
+    query_complexity?: "low" | "medium" | "high" | undefined;
+}>;
+export type AdvancedQueryRequest = z.infer<typeof AdvancedQueryRequestSchema>;
+export type AdvancedQuerySchemaColumn = z.infer<typeof AdvancedQuerySchemaColumnSchema>;
+export type AdvancedQueryResponse = z.infer<typeof AdvancedQueryResponseSchema>;
+export type AdvancedQueryPerformance = z.infer<typeof AdvancedQueryPerformanceSchema>;
+export declare const ExecuteAdvancedQueryArgsSchema: z.ZodObject<{
+    account_name: z.ZodString;
+    query_string: z.ZodString;
+    query_language: z.ZodDefault<z.ZodEnum<["SQL", "PPL"]>>;
+    time_range_start: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodNumber]>>;
+    time_range_end: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodNumber]>>;
+    page: z.ZodDefault<z.ZodNumber>;
+    page_size: z.ZodDefault<z.ZodNumber>;
+    include_performance: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    account_name: string;
+    page: number;
+    query_string: string;
+    query_language: "SQL" | "PPL";
+    page_size: number;
+    include_performance: boolean;
+    time_range_start?: string | number | undefined;
+    time_range_end?: string | number | undefined;
+}, {
+    account_name: string;
+    query_string: string;
+    page?: number | undefined;
+    query_language?: "SQL" | "PPL" | undefined;
+    time_range_start?: string | number | undefined;
+    time_range_end?: string | number | undefined;
+    page_size?: number | undefined;
+    include_performance?: boolean | undefined;
+}>;
+export declare const ValidateQuerySyntaxArgsSchema: z.ZodObject<{
+    query_string: z.ZodString;
+    query_language: z.ZodDefault<z.ZodEnum<["SQL", "PPL"]>>;
+}, "strip", z.ZodTypeAny, {
+    query_string: string;
+    query_language: "SQL" | "PPL";
+}, {
+    query_string: string;
+    query_language?: "SQL" | "PPL" | undefined;
+}>;
+export declare const GetQueryExamplesArgsSchema: z.ZodObject<{
+    category: z.ZodOptional<z.ZodEnum<["security", "performance", "compliance", "investigation", "basic"]>>;
+    query_language: z.ZodDefault<z.ZodEnum<["SQL", "PPL", "both"]>>;
+    difficulty: z.ZodOptional<z.ZodEnum<["beginner", "intermediate", "advanced"]>>;
+}, "strip", z.ZodTypeAny, {
+    query_language: "SQL" | "PPL" | "both";
+    category?: "security" | "performance" | "compliance" | "investigation" | "basic" | undefined;
+    difficulty?: "beginner" | "intermediate" | "advanced" | undefined;
+}, {
+    query_language?: "SQL" | "PPL" | "both" | undefined;
+    category?: "security" | "performance" | "compliance" | "investigation" | "basic" | undefined;
+    difficulty?: "beginner" | "intermediate" | "advanced" | undefined;
+}>;
+export type ExecuteAdvancedQueryArgs = z.infer<typeof ExecuteAdvancedQueryArgsSchema>;
+export type ValidateQuerySyntaxArgs = z.infer<typeof ValidateQuerySyntaxArgsSchema>;
+export type GetQueryExamplesArgs = z.infer<typeof GetQueryExamplesArgsSchema>;
+export declare const QueryValidationResponseSchema: z.ZodObject<{
+    is_valid: z.ZodBoolean;
+    errors: z.ZodArray<z.ZodObject<{
+        line: z.ZodOptional<z.ZodNumber>;
+        column: z.ZodOptional<z.ZodNumber>;
+        message: z.ZodString;
+        type: z.ZodEnum<["syntax", "semantic", "security", "performance"]>;
+    }, "strip", z.ZodTypeAny, {
+        message: string;
+        type: "security" | "performance" | "syntax" | "semantic";
+        line?: number | undefined;
+        column?: number | undefined;
+    }, {
+        message: string;
+        type: "security" | "performance" | "syntax" | "semantic";
+        line?: number | undefined;
+        column?: number | undefined;
+    }>, "many">;
+    warnings: z.ZodArray<z.ZodObject<{
+        line: z.ZodOptional<z.ZodNumber>;
+        column: z.ZodOptional<z.ZodNumber>;
+        message: z.ZodString;
+        type: z.ZodEnum<["performance", "best_practice", "security"]>;
+    }, "strip", z.ZodTypeAny, {
+        message: string;
+        type: "security" | "performance" | "best_practice";
+        line?: number | undefined;
+        column?: number | undefined;
+    }, {
+        message: string;
+        type: "security" | "performance" | "best_practice";
+        line?: number | undefined;
+        column?: number | undefined;
+    }>, "many">;
+    estimated_complexity: z.ZodOptional<z.ZodEnum<["low", "medium", "high"]>>;
+    suggested_optimizations: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    is_valid: boolean;
+    errors: {
+        message: string;
+        type: "security" | "performance" | "syntax" | "semantic";
+        line?: number | undefined;
+        column?: number | undefined;
+    }[];
+    warnings: {
+        message: string;
+        type: "security" | "performance" | "best_practice";
+        line?: number | undefined;
+        column?: number | undefined;
+    }[];
+    estimated_complexity?: "low" | "medium" | "high" | undefined;
+    suggested_optimizations?: string[] | undefined;
+}, {
+    is_valid: boolean;
+    errors: {
+        message: string;
+        type: "security" | "performance" | "syntax" | "semantic";
+        line?: number | undefined;
+        column?: number | undefined;
+    }[];
+    warnings: {
+        message: string;
+        type: "security" | "performance" | "best_practice";
+        line?: number | undefined;
+        column?: number | undefined;
+    }[];
+    estimated_complexity?: "low" | "medium" | "high" | undefined;
+    suggested_optimizations?: string[] | undefined;
+}>;
+export type QueryValidationResponse = z.infer<typeof QueryValidationResponseSchema>;
 //# sourceMappingURL=index.d.ts.map

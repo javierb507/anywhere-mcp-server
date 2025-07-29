@@ -1,4 +1,4 @@
-import { Alarm, Event, AlarmsResponse, EventsResponse, Investigation, InvestigationsResponse, CreateInvestigation, UpdateInvestigation, Pulse, Indicator, DomainInfo, IPInfo } from '../types/index.js';
+import { Alarm, Event, AlarmsResponse, EventsResponse, Investigation, InvestigationsResponse, CreateInvestigation, UpdateInvestigation, AdvancedQueryResponse, AdvancedQueryPerformance, QueryValidationResponse, Pulse, Indicator, DomainInfo, IPInfo } from '../types/index.js';
 export declare class AlienVaultService {
     private client;
     private clientId;
@@ -113,6 +113,45 @@ export declare class AlienVaultService {
      * Determine the indicator type based on the indicator value
      */
     private getIndicatorType;
+    /**
+     * Execute advanced query (SQL or PPL) against USM Anywhere
+     */
+    executeAdvancedQuery(params: {
+        tenantId: string;
+        queryString: string;
+        queryLanguage: 'SQL' | 'PPL';
+        timeRangeStart?: number;
+        timeRangeEnd?: number;
+        page?: number;
+        pageSize?: number;
+        includePerformance?: boolean;
+    }): Promise<AdvancedQueryResponse & {
+        performance?: AdvancedQueryPerformance;
+    }>;
+    /**
+     * Validate query syntax without executing it
+     */
+    validateQuerySyntax(queryString: string, queryLanguage: 'SQL' | 'PPL'): Promise<QueryValidationResponse>;
+    /**
+     * Get tenant ID from subdomain (helper method)
+     */
+    getTenantIdFromSubdomain(): string;
+    /**
+     * Assess query complexity
+     */
+    private assessQueryComplexity;
+    /**
+     * Validate SQL query syntax
+     */
+    private validateSQLQuery;
+    /**
+     * Validate PPL query syntax
+     */
+    private validatePPLQuery;
+    /**
+     * Get suggested optimizations for queries
+     */
+    private getSuggestedOptimizations;
     /**
      * Test the API connection
      */

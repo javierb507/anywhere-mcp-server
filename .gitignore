@@ -63,3 +63,9 @@ test-*.ts
 
 # Sensitive API Examples
 .APIExamples/
+
+# Deployment scripts with credentials
+deploy-*.ps1
+deploy-*.sh
+*.deploy.ps1
+*.deploy.sh

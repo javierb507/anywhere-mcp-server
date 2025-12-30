@@ -1,6 +1,17 @@
-# AlienVault MCP Server
+# LevelBlue USM Anywhere MCP Server
 
-A Model Context Protocol (MCP) server for integrating with AlienVault's USM Anywhere platform. This server provides secure access to security monitoring data including alarms, events, investigations, and threat intelligence through the USM Anywhere API v2.0.
+> ⚠️ **DISCLAIMER**: This is **NOT** an official LevelBlue or AlienVault product. This is an independent, community-developed integration. See [DISCLAIMER.md](DISCLAIMER.md) for full terms.
+
+A Model Context Protocol (MCP) server for integrating with LevelBlue's USM Anywhere platform. This server provides secure access to security monitoring data including alarms, events, investigations, and threat intelligence through the USM Anywhere API v2.0.
+
+**Created by**: Javier Ballesteros (javier.ballesteros@gmail.com)
+**License**: GNU General Public License v3.0
+**Repository**: https://github.com/javierb507/anywhere-mcp-server
+
+**Official Documentation**:
+- LevelBlue USM Anywhere: https://docs.levelblue.com/documentation/usm-anywhere
+- API Reference: https://cybersecurity.att.com/documentation/api/usm-anywhere-apis.htm
+- AlienVault OTX: https://otx.alienvault.com/
 
 ## 🚀 Quick Start
 
@@ -228,9 +239,21 @@ ALIENVAULT_OTX_API_KEY=your_otx_api_key
 - `ALIENVAULT_TENANT_URI` is required for advanced SQL/PPL queries (format: `/usma:uuid`)
 - Contact your USM Anywhere administrator for the correct tenant URI
 
-## Chatbot Integration Guide
+## Integration Guide
 
-This MCP server supports multiple AI platforms through the Model Context Protocol. Choose your preferred integration method below:
+This MCP server supports multiple AI platforms through the Model Context Protocol.
+
+**📖 For detailed integration instructions**, see [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) which includes:
+- Claude Desktop
+- Claude Code (CLI)
+- Cline (VS Code Extension)
+- Cursor IDE
+- Zed Editor
+- ChatGPT Custom GPT
+- Generic MCP clients
+- Troubleshooting guide
+
+### Quick Integration Examples
 
 ### Claude Code (Recommended)
 
@@ -612,30 +635,71 @@ Common issues and solutions:
    - Use SQL queries for production
    - PPL syntax validation works, execution may fail
 
+## Important Documents
+
+- **[DISCLAIMER.md](DISCLAIMER.md)** - Legal disclaimer and terms of use (READ BEFORE USING)
+- **[INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md)** - Complete integration guide for all platforms
+- **[CLAUDE.md](CLAUDE.md)** - Instructions for Claude Code and AI assistants
+- **[LICENSE](LICENSE)** - GNU General Public License v3.0
+
 ## Support
 
 For additional support:
+- **GitHub Issues**: https://github.com/javierb507/anywhere-mcp-server/issues
+- **Email**: javier.ballesteros@gmail.com
 - Check the AlienVault API documentation
 - Visit the OTX API documentation
-- Submit issues through the repository's issue tracker
 
 ## Contributing
 
+Contributions are welcome! Please:
+
 1. Fork the repository
-2. Create a feature branch
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
 4. Add tests if applicable
-5. Submit a pull request
+5. Commit your changes (`git commit -m 'Add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
+
+**Note**: By contributing, you agree that your contributions will be licensed under the GNU GPL v3.0.
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0 - see the LICENSE file for details.
+This project is licensed under the **GNU General Public License v3.0** - see the [LICENSE](LICENSE) file for details.
 
-## Author
+### Key License Points:
+- ✅ Free to use, modify, and distribute
+- ✅ Source code must remain open
+- ✅ Changes must be documented
+- ✅ Same license must be used for derivatives
+- ❌ No warranty provided
+- ❌ Authors not liable for damages
+
+## Author & Credits
+
+**Created and Maintained by:**
 
 **Javier Ballesteros**
 - Email: javier.ballesteros@gmail.com
 - GitHub: [@javierb507](https://github.com/javierb507)
+- LinkedIn: [Javier Ballesteros](https://www.linkedin.com/in/javier-ballesteros)
+
+**First Release**: December 2025
+**Current Version**: 3.0.0
+
+### Acknowledgments
+
+- **LevelBlue** - For providing the USM Anywhere API
+  - Official Docs: https://docs.levelblue.com/documentation/usm-anywhere
+- **AlienVault** - For providing the OTX API
+  - OTX Portal: https://otx.alienvault.com/
+- **Anthropic** - For the Model Context Protocol specification
+- **Open Source Community** - For contributions and feedback
+
+### Trademarks
+
+LevelBlue®, USM Anywhere®, AlienVault®, and OTX® are registered trademarks of their respective owners. This project is not affiliated with or endorsed by LevelBlue, AlienVault, or any of their parent companies.
 
 ## Changelog
 

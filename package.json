@@ -1,7 +1,7 @@
 {
   "name": "anywhere-mcp-server",
-  "version": "1.0.0",
-  "description": "MCP server for USM Anywhere API integration",
+  "version": "3.0.0",
+  "description": "Unofficial MCP server for LevelBlue USM Anywhere and AlienVault OTX API integration - Not affiliated with LevelBlue",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
@@ -14,7 +14,11 @@
     "lint": "echo 'Linting with TypeScript compiler...' && tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
-  "author": "Javier Ballesteros <javier.ballesteros@gmail.com>",
+  "author": {
+    "name": "Javier Ballesteros",
+    "email": "javier.ballesteros@gmail.com",
+    "url": "https://github.com/javierb507"
+  },
   "license": "GPL-3.0",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^0.6.0",
@@ -29,17 +33,20 @@
   "keywords": [
     "mcp",
     "usm-anywhere",
+    "levelblue",
+    "alienvault",
     "security",
     "threat-intelligence",
     "siem",
-    "att-cybersecurity"
+    "otx"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/jballesteros/anywhere-mcp-server.git"
+    "url": "https://github.com/javierb507/anywhere-mcp-server.git"
   },
   "bugs": {
-    "url": "https://github.com/jballesteros/anywhere-mcp-server/issues"
+    "url": "https://github.com/javierb507/anywhere-mcp-server/issues",
+    "email": "javier.ballesteros@gmail.com"
   },
-  "homepage": "https://github.com/jballesteros/anywhere-mcp-server#readme"
+  "homepage": "https://github.com/javierb507/anywhere-mcp-server#readme"
 }

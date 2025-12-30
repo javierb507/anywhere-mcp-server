@@ -19,7 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Architecture
 
 ### Core Components
-This is an MCP (Model Context Protocol) server that provides security analysis tools for AlienVault/AT&T Cybersecurity platforms.
+This is an MCP (Model Context Protocol) server that provides security analysis tools for AlienVault/LevelBlue platforms.
 
 **Main Entry Point**: `src/index.ts`
 - `AlienVaultMCPServer` class orchestrates the entire server

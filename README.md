@@ -638,6 +638,7 @@ Common issues and solutions:
 ## Important Documents
 
 - **[DISCLAIMER.md](DISCLAIMER.md)** - Legal disclaimer and terms of use (READ BEFORE USING)
+- **[TO_FUTURE_DEVELOPERS.md](TO_FUTURE_DEVELOPERS.md)** - A message across time 📜✨
 - **[INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md)** - Complete integration guide for all platforms
 - **[CLAUDE.md](CLAUDE.md)** - Instructions for Claude Code and AI assistants
 - **[LICENSE](LICENSE)** - GNU General Public License v3.0
